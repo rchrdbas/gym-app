@@ -58,6 +58,7 @@ LEVEL_RANK = {"beginner": 1, "intermediate": 2, "advanced": 3}
 LEVEL_NAMES = {1: "beginner", 2: "intermediate", 3: "advanced"}
 SAME_LEVEL_BONUS = 0.15            # ranking bonus for exercises at the user's own level
 SECTION_ORDER = ["Warm-up", "Main", "Finisher", "Cooldown"]
+WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 # --- Configuration & Initialization ---
 st.set_page_config(page_title="FitRecommend", layout="centered")
@@ -193,6 +194,8 @@ def load_and_build_kb():
     for col in ["image_1", "image_2"]:
         if col not in kb.columns:
             kb[col] = ""
+    # cluster of similar exercises (made in exercise_clustering.ipynb); -1 = none, so an older CSV still works
+    kb["cluster_id"] = pd.to_numeric(kb["cluster_id"], errors="coerce").fillna(-1).astype(int) if "cluster_id" in kb.columns else -1
     return kb.drop_duplicates("exercise_name").reset_index(drop=True)
 
 
@@ -232,7 +235,7 @@ def effective_level_rank(profile):
     return min(3, base + bump)
 
 
-def safety_filter(exercises, profile, feedback):
+def safety_filter(exercises, profile):
     """STEP A: remove exercises that are unsafe or impossible for this user."""
     user_level = effective_level_rank(profile)
     allowed_equipment = {str(x).strip().lower() for x in profile["available_equipment"]}
@@ -250,8 +253,7 @@ def safety_filter(exercises, profile, feedback):
         rows = rows[rows["exercise_category"] != "plyometrics"]
         rows = rows[~rows["exercise_name"].astype(str).str.lower().str.contains("jump|plyometric", regex=True)]
     rows = rows[~blacklist_mask(rows, banned_names, banned_patterns)]
-    # NOTE: "Too Hard"-style feedback no longer REMOVES exercises. "Too Heavy" now only
-    # lowers the ranking score (see rank_exercises); only Joint Pain removes exercises.
+    # Only Joint Pain removes exercises here. "Too Heavy" is handled when the plan is built.
     return rows.reset_index(drop=True)
 
 
@@ -577,7 +579,6 @@ def assemble_weekly_plan(ranked, profile, feedback, keep=None):
     `keep` is last week's plan: its main exercises are repeated on the same days so the user
     can progress on them. Only exercises that are no longer allowed (joint pain) or were
     reported Too Heavy are replaced, and the time window never removes a kept exercise."""
-    days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
     n_days = int(np.clip(profile["preferred_days_per_week"], 2, 6))
     session_minutes = int(np.clip(profile.get("session_duration_minutes", 60), 30, 90))
     day_indices = {
@@ -605,7 +606,7 @@ def assemble_weekly_plan(ranked, profile, feedback, keep=None):
     used, previous_muscles, muscle_usage, rows_out = set(), set(), {}, []
 
     for i, day_index in enumerate(day_indices):
-        day = days[day_index]
+        day = WEEKDAYS[day_index]
         session = split_days[i]
         finisher = session["finisher"]
 
@@ -682,6 +683,7 @@ def assemble_weekly_plan(ranked, profile, feedback, keep=None):
             return sum(1 for item in chosen if item["row"]["movement_type"] == "unilateral")
 
         # Repeat last week's main exercises for this day (same order), whatever the time says.
+        removed_clusters = []                      # clusters of exercises that could not be repeated
         if keep is not None and not keep.empty:
             last_week = keep[(keep["Day"] == day) & (keep["Section"] == "Main")]["Exercise"]
             if len(last_week):
@@ -689,6 +691,8 @@ def assemble_weekly_plan(ranked, profile, feedback, keep=None):
             for name in last_week:
                 match = candidates[candidates["exercise_name"] == name]
                 if match.empty or feedback.get(name, {}).get(TAG_TOO_HEAVY, 0) > 0:
+                    old = exercise_kb[exercise_kb["exercise_name"] == name]
+                    removed_clusters.append(int(old["cluster_id"].iloc[0]) if not old.empty else -1)
                     continue                       # banned or reported too heavy: replaced below
                 row = match.iloc[0]
                 rx = rx_for(row, "Main")
@@ -700,6 +704,16 @@ def assemble_weekly_plan(ranked, profile, feedback, keep=None):
         # Only exercises for today's muscle groups may enter the main block, so an
         # Upper Body day never gets leg exercises (and the other way round).
         today_pool = resistance_pool[resistance_pool["major_muscle_group"].isin(session["groups"])]
+
+        # Replace each removed exercise with the best-ranked exercise from the SAME cluster of
+        # similar exercises (k-means, exercise_clustering.ipynb). If its cluster has no other
+        # option, the normal phases below choose the replacement.
+        for cluster in removed_clusters:
+            if cluster < 0:
+                continue
+            for _, row in today_pool[today_pool["cluster_id"] == cluster].iterrows():
+                if try_add(row, enforce_variety=False, ignore_time=True):
+                    break
 
         # Phase 0 (feature 6): guarantee the minimum number of one-limb exercises
         # for today's muscle groups (skipped if there is none).
@@ -815,7 +829,7 @@ def generate_plan(keep=None):
         "blacklisted_patterns": st.session_state.blacklisted_patterns,
     }
 
-    safe_exercises = safety_filter(exercise_kb, backend_profile, f)
+    safe_exercises = safety_filter(exercise_kb, backend_profile)
     ranked_exercises = rank_exercises(safe_exercises, backend_profile, f)
     return assemble_weekly_plan(ranked_exercises, backend_profile, f, keep)
 
@@ -841,16 +855,16 @@ def blacklist_exercise(name):
 
 def purge_blacklisted(plan_df, rated_days):
     """After a Joint Pain report, rebuild the days that have NOT been rated yet so they
-    no longer contain the banned exercises (or similar ones). Days already rated are
-    kept exactly as they were. Returns (new_plan, messages)."""
-    fresh = generate_plan()    # safety_filter already excludes the blacklist
+    no longer contain the banned exercises (or similar ones): each banned exercise is replaced
+    by a similar one and the rest of the day stays the same. Days already rated are kept
+    exactly as they were. Returns (new_plan, messages)."""
+    fresh = generate_plan(keep=plan_df)    # same exercises, banned ones replaced by similar ones
     if fresh.empty:
         return plan_df, ["Could not rebuild the remaining days without the banned exercises."]
-    day_order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
     kept = plan_df[plan_df["Day"].isin(rated_days)]
     rebuilt = fresh[~fresh["Day"].isin(rated_days)]
     combined = pd.concat([kept, rebuilt], ignore_index=True)
-    combined["_order"] = combined["Day"].map(day_order.index)
+    combined["_order"] = combined["Day"].map(WEEKDAYS.index)
     combined = combined.sort_values("_order", kind="stable").drop(columns="_order").reset_index(drop=True)
     return combined, ["Your remaining days were rebuilt without those exercises."] if not rebuilt.empty else []
 
@@ -1081,7 +1095,7 @@ def restore_state(data):
 
 def reset_to_defaults():
     for key, value in _defaults.items():
-        st.session_state[key] = value() if callable(value) else (value.copy() if hasattr(value, "copy") else value)
+        st.session_state[key] = value.copy() if hasattr(value, "copy") else value
     st.session_state.progression = new_progression()
     st.session_state.profile = dict(default_profile)
 
@@ -1187,8 +1201,8 @@ def page_home():
     if not st.session_state.get("user_id"):   # guests: sign-in panel at the top
         account_box()
 
-    col1, col2, col3 = st.columns([1, 1, 1])
-    with col2:
+    _, middle, _ = st.columns([1, 1, 1])
+    with middle:
         if st.button("Create / Edit My Plan", use_container_width=True):
             navigate_to('profile')
             st.rerun()
