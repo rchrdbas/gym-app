@@ -103,6 +103,14 @@ def apply_bright_mobile_theme():
     and generous touch targets for smartphone users."""
     custom_css = """
     <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    html, body, .stApp, [class*="st-"], button, input, textarea, select {
+        font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif !important;
+    }
+    /* keep icon fonts working */
+    [data-testid="stIconMaterial"], .material-icons, .material-symbols-rounded {
+        font-family: 'Material Symbols Rounded' !important;
+    }
     /* 1. Bright, clean daylight background & high-contrast typography */
     :root {
         --primary-emerald: #059669;
