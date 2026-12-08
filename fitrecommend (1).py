@@ -99,127 +99,163 @@ def full_rerun():
 
 
 def apply_bright_mobile_theme():
-    """Apply the daylight styling to the existing Streamlit interface."""
+    """Injects a clean, bright daylight theme with enlarged mobile-friendly typography
+    and generous touch targets for smartphone users."""
     custom_css = """
     <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    html, body, .stApp, [class*="st-"], button, input, textarea, select {
+        font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif !important;
+    }
+    /* keep icon fonts working */
+    [data-testid="stIconMaterial"], .material-icons, .material-symbols-rounded {
+        font-family: 'Material Symbols Rounded' !important;
+    }
+    /* 1. Bright, clean daylight background & high-contrast typography */
     :root {
-        --fit-bg: #F2F2F7;
-        --fit-card: #FFFFFF;
-        --fit-border: #DDE2EA;
-        --fit-ink: #17243A;
-        --fit-blue: #005EC4;
-        --fit-tint: #EAF3FF;
+        --primary-emerald: #059669;
+        --primary-emerald-hover: #047857;
+        --primary-emerald-soft: #ECFDF5;
+        --surface-card: #FFFFFF;
+        --text-main: #0F172A;
+        --text-muted: #475569;
+        --border-subtle: #CBD5E1;
     }
 
-    .stApp, [data-testid="stAppViewContainer"] {
-        background: var(--fit-bg);
-        color: var(--fit-ink);
+    html, body, .stApp {
+        background: radial-gradient(circle at 50% 0%, #ECFDF5 0%, #F8FAFC 45%, #F1F5F9 100%) !important;
+        color: var(--text-main) !important;
+        font-size: 18px !important;
     }
 
-    [data-testid="stHeader"] { background: var(--fit-bg); }
-
-    .block-container {
-        max-width: 54rem;
-        padding: 4.5rem 1.5rem 3rem;
+    /* Enlarge standard paragraphs, markdown, labels, and captions for mobile readability */
+    .stMarkdown p, .stMarkdown li, .stText, label, .stRadio label, .stCheckbox label {
+        font-size: 1.05rem !important;
+        line-height: 1.6 !important;
+        color: var(--text-main) !important;
     }
 
-    .stMarkdown h1, .stMarkdown h2, .stMarkdown h3 {
-        letter-spacing: -0.025em;
-        line-height: 1.16;
-        overflow-wrap: anywhere;
+    .stCaption, [data-testid="stCaptionContainer"] p {
+        font-size: 0.95rem !important;
+        line-height: 1.5 !important;
+        color: var(--text-muted) !important;
     }
 
-    .stMarkdown h1 { font-size: clamp(1.9rem, 5vw, 2.65rem); }
-    .stMarkdown h2 { font-size: clamp(1.45rem, 4vw, 1.95rem); }
-    .stMarkdown p, .stMarkdown li { line-height: 1.55; }
-    [data-testid="stCaptionContainer"] { overflow-wrap: anywhere; }
-
-    [data-testid="stVerticalBlockBorderWrapper"],
-    [data-testid="stVerticalBlock"][height="auto"]:has(> [data-testid="stElementContainer"]) {
-        min-width: 0;
+    h1 {
+        font-size: 2.1rem !important;
+        font-weight: 800 !important;
+        color: #064E3B !important;
+        letter-spacing: -0.02em !important;
     }
 
-    [data-testid="stVerticalBlockBorderWrapper"] {
-        background: var(--fit-card);
-        border: 1px solid var(--fit-border);
-        border-radius: 1rem;
-        box-shadow: 0 2px 10px rgb(23 36 58 / 5%);
+    h2 {
+        font-size: 1.55rem !important;
+        font-weight: 700 !important;
+        color: #0F172A !important;
     }
 
-    [data-testid="stExpander"] details {
-        background: var(--fit-card);
-        border: 1px solid var(--fit-border);
-        border-radius: 0.875rem;
+    h3 {
+        font-size: 1.25rem !important;
+        font-weight: 700 !important;
+        color: #1E293B !important;
     }
 
-    [data-testid="stExpander"] summary {
-        min-height: 44px;
-        overflow-wrap: anywhere;
+    /* 2. Elevated white cards with crisp borders */
+    div[data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: var(--surface-card) !important;
+        border: 1px solid #D1FAE5 !important;
+        border-radius: 16px !important;
+        padding: 0.35rem !important;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+        transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
     }
 
-    .stButton button, .stFormSubmitButton button {
-        min-height: 46px;
-        max-width: 100%;
-        border-radius: 0.75rem;
-        white-space: normal;
+    div[data-testid="stVerticalBlockBorderWrapper"]:hover {
+        border-color: #10B981 !important;
+        box-shadow: 0 8px 22px rgba(5, 150, 105, 0.10) !important;
     }
 
-    .stButton button[kind="secondary"]:enabled {
-        background: var(--fit-card);
-        color: var(--fit-blue);
-        border-color: #BBD6F6;
+    /* 3. Large, thumb-friendly buttons (min 50px height for mobile tap comfort) */
+    .stButton > button {
+        min-height: 50px !important;
+        font-size: 1.05rem !important;
+        font-weight: 700 !important;
+        border-radius: 12px !important;
+        padding: 0.6rem 1.1rem !important;
+        background-color: #FFFFFF !important;
+        color: #065F46 !important;
+        border: 1.5px solid #10B981 !important;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
+        transition: all 0.2s ease-in-out !important;
     }
 
-    .stButton button[kind="secondary"]:enabled:hover {
-        background: var(--fit-tint);
+    .stButton > button:hover {
+        transform: translateY(-2px) !important;
+        background-color: #ECFDF5 !important;
+        border-color: #059669 !important;
+        color: #047857 !important;
+        box-shadow: 0 6px 16px rgba(5, 150, 105, 0.16) !important;
     }
 
-    button:focus-visible {
-        outline: 2px solid var(--fit-blue);
-        outline-offset: 2px;
+    .stButton > button:active {
+        transform: scale(0.98) !important;
     }
 
-    .stTextInput input, .stNumberInput input, .stTextArea textarea {
-        font-size: 1rem;
+    /* Primary CTA buttons stand out in rich emerald */
+    .stButton > button[kind="primary"] {
+        background: linear-gradient(135deg, #059669 0%, #10B981 100%) !important;
+        color: #FFFFFF !important;
+        border: none !important;
     }
 
-    [data-baseweb="select"] > div, .stNumberInput button {
-        min-height: 44px;
+    .stButton > button[kind="primary"]:hover {
+        background: linear-gradient(135deg, #047857 0%, #059669 100%) !important;
+        color: #FFFFFF !important;
     }
 
-    [data-baseweb="tab-list"] { gap: 0.375rem; }
+    /* 4. Larger inputs, pills, segmented controls, tabs, and metrics */
+    input, textarea, select, [data-baseweb="select"] > div {
+        font-size: 1.05rem !important;
+        min-height: 46px !important;
+        border-radius: 10px !important;
+    }
+
     button[data-baseweb="tab"] {
-        min-height: 44px;
-        padding-inline: 0.8rem;
-        white-space: nowrap;
+        font-size: 1.02rem !important;
+        font-weight: 600 !important;
+        padding: 0.65rem 0.9rem !important;
+        min-height: 46px !important;
     }
 
-    [data-testid="stMetricValue"], .stNumberInput input {
-        font-variant-numeric: tabular-nums;
+    [data-testid="stMetricValue"] {
+        font-size: 1.65rem !important;
+        font-weight: 800 !important;
+        color: #065F46 !important;
     }
 
-    [data-testid="stMetricValue"] > div {
-        white-space: normal;
-        overflow-wrap: anywhere;
+    [data-testid="stMetricLabel"] {
+        font-size: 0.98rem !important;
+        font-weight: 600 !important;
+        color: #475569 !important;
     }
 
+    /* Alert boxes (info, success, warning) readable on bright background */
+    [data-testid="stAlert"] p {
+        font-size: 1.02rem !important;
+        line-height: 1.55 !important;
+    }
+
+    /* Mobile viewport adjustments */
     @media (max-width: 640px) {
-        .block-container { padding: 3.75rem 1rem 2.5rem; }
-        .block-container [data-testid="stHorizontalBlock"] {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 0.625rem;
+        .block-container {
+            padding-top: 1.1rem !important;
+            padding-left: 0.85rem !important;
+            padding-right: 0.85rem !important;
+            padding-bottom: 2.5rem !important;
         }
-        .block-container [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
-            width: 100% !important;
-            min-width: 0 !important;
-            flex: 0 1 auto !important;
-        }
-        .block-container [data-baseweb="tab-list"] {
-            overflow-x: auto;
-            overscroll-behavior-inline: contain;
-        }
-        .block-container [data-baseweb="tab-list"] button { flex-shrink: 0; }
+        h1 { font-size: 1.85rem !important; }
+        h2 { font-size: 1.38rem !important; }
+        h3 { font-size: 1.18rem !important; }
     }
     </style>
     """
@@ -687,9 +723,10 @@ def pick_support_exercises(pool, groups, target_seconds, section, exclude_names,
     picked, total, idx = [], 0, 0
     while idx < len(ordered):
         rx = rx_for(ordered[idx], section)
-        if total + rx["seconds"] <= target_seconds:
+        cost = rx["seconds"] + rx["setup"]
+        if total + cost <= target_seconds:
             picked.append((ordered[idx], rx))
-            total += rx["seconds"]
+            total += cost
         idx += 1
     return picked
 
@@ -703,8 +740,15 @@ def assemble_weekly_plan(ranked, profile, feedback, keep=None):
         5: [0, 1, 3, 4, 6], 6: [0, 1, 2, 4, 5, 6]
     }[n_days]
 
+    # Exclude reported overload from every section and every fallback.
+    too_heavy = {name.casefold() for name, tags in feedback.items()
+                 if tags.get(TAG_TOO_HEAVY, 0) > 0}
+    if not ranked.empty:
+        ranked = ranked[~ranked["exercise_name"].str.casefold().isin(too_heavy)]
     if ranked.empty:
-        return pd.DataFrame()
+        plan = pd.DataFrame()
+        plan.attrs["planning_notes"] = ["No eligible exercises remain for your current profile and feedback."]
+        return plan
 
     progression = profile.get("progression") or new_progression()
     swaps = progression.get("exercise_swaps") or {}
@@ -717,8 +761,25 @@ def assemble_weekly_plan(ranked, profile, feedback, keep=None):
     if COUNT_WARMUP_COOLDOWN_IN_DURATION:
         total_budget -= WARMUP_SECONDS + COOLDOWN_SECONDS
 
+    prescriptions = {}
+
     def rx_for(row, section):
-        return prescribe_exercise(row, user_goal, session_minutes, progression, feedback, section, level_rank, age)
+        # A prescription depends on the current profile and section, not the day.
+        key = (row["exercise_name"], section)
+        if key not in prescriptions:
+            prescriptions[key] = prescribe_exercise(
+                row, user_goal, session_minutes, progression, feedback, section, level_rank, age)
+        return prescriptions[key]
+
+    def duration(row, section):
+        rx = rx_for(row, section)
+        return rx["seconds"] + rx["setup"]
+
+    planning_notes = []
+    previous_by_name = (
+        exercise_kb.drop_duplicates("exercise_name").set_index("exercise_name", drop=False)
+        if keep is not None and not keep.empty else None
+    )
 
     used, previous_muscles, muscle_usage, rows_out = set(), set(), {}, []
 
@@ -742,29 +803,22 @@ def assemble_weekly_plan(ranked, profile, feedback, keep=None):
             ascending=[True, False, True, True, False])
 
         resistance_pool = candidates[candidates["exercise_category"] == "resistance"]
-        too_heavy_names = {n for n, t in feedback.items() if t.get(TAG_TOO_HEAVY, 0) > 0}
-        lighter_pool = resistance_pool[~resistance_pool["exercise_name"].isin(too_heavy_names)]
-        if lighter_pool["major_muscle_group"].isin(session["groups"]).any():
-            resistance_pool = lighter_pool
+        today_pool = resistance_pool[resistance_pool["major_muscle_group"].isin(session["groups"])]
+        today_rows = [row for _, row in today_pool.iterrows()]
+        finisher_pool = candidates[candidates["exercise_category"] == finisher]
+        if finisher == "cardio":
+            if user_goal == "weight_loss":
+                finisher_pool = pd.concat([
+                    finisher_pool, candidates[candidates["exercise_category"] == "plyometrics"]
+                ])
+            else:
+                finisher_pool = candidates[candidates["exercise_category"].isin(["cardio", "plyometrics"])]
 
-        finisher_row, finisher_rx = None, None
-        if finisher is not None:
-            finisher_pool = candidates[candidates["exercise_category"] == finisher]
-            if finisher == "cardio":
-                plyo = candidates[candidates["exercise_category"] == "plyometrics"]
-                if user_goal == "weight_loss":
-                    finisher_pool = pd.concat([finisher_pool, plyo])
-                else:
-                    finisher_pool = candidates[candidates["exercise_category"].isin(["cardio", "plyometrics"])]
-            if not finisher_pool.empty:
-                finisher_row = finisher_pool.iloc[0]
-                finisher_rx = rx_for(finisher_row, "Finisher")
-        main_budget = max(0, total_budget - (finisher_rx["seconds"] if finisher_rx else 0))
-
+        main_budget = total_budget
         chosen, session_muscles, state = [], set(), {"time": 0}
         main_cap = MAX_RESISTANCE_EXERCISES
 
-        def try_add(row, enforce_variety=True, ignore_time=False):
+        def try_add(row, enforce_variety=True):
             name = row["exercise_name"]
             if len(chosen) >= main_cap:
                 return False
@@ -776,7 +830,7 @@ def assemble_weekly_plan(ranked, profile, feedback, keep=None):
                 return False
             rx = rx_for(row, "Main")
             cost = rx["seconds"] + rx["setup"]
-            if not ignore_time and state["time"] + cost > main_budget:
+            if state["time"] + cost > main_budget:
                 return False
             chosen.append({"row": row, "rx": rx})
             state["time"] += cost
@@ -787,34 +841,56 @@ def assemble_weekly_plan(ranked, profile, feedback, keep=None):
         def unilateral_count():
             return sum(1 for item in chosen if item["row"]["movement_type"] == "unilateral")
 
-        removed_clusters = []
-        if keep is not None and not keep.empty:
-            last_week = keep[(keep["Day"] == day) & (keep["Section"] == "Main")]["Exercise"]
-            if len(last_week):
-                main_cap = len(last_week)
-            for orig_name in last_week:
-                # Apply Tier-3 fixed-dumbbell exercise swap if triggered
-                name = swaps.get(orig_name, orig_name)
-                match = candidates[candidates["exercise_name"] == name]
-                if match.empty or feedback.get(name, {}).get(TAG_TOO_HEAVY, 0) > 0:
-                    old = exercise_kb[exercise_kb["exercise_name"] == orig_name]
-                    removed_clusters.append(int(old["cluster_id"].iloc[0]) if not old.empty else -1)
-                    continue
-                row = match.iloc[0]
-                rx = rx_for(row, "Main")
-                chosen.append({"row": row, "rx": rx})
-                state["time"] += rx["seconds"] + rx["setup"]
-                if str(row["exercise_category"]).lower() == "resistance":
-                    session_muscles.add(str(row["target_muscle"]).lower())
+        prior_names = []
+        if previous_by_name is not None:
+            prior_names = list(keep.loc[(keep["Day"] == day) & (keep["Section"] == "Main"), "Exercise"])
+        if prior_names:
+            main_cap = min(main_cap, len(dict.fromkeys(prior_names)))
 
-        today_pool = resistance_pool[resistance_pool["major_muscle_group"].isin(session["groups"])]
+        eligible = candidates.drop_duplicates("exercise_name").set_index("exercise_name", drop=False)
+        retained = [eligible.loc[name] for name in dict.fromkeys(prior_names)
+                    if name in eligible.index and name not in swaps]
+        # Keep the largest feasible subset when progression makes the old block too long.
+        if sum(duration(row, "Main") for row in retained) > main_budget:
+            retained.sort(key=lambda row: duration(row, "Main"))
+        retained_names = set()
+        for row in retained:
+            if try_add(row, enforce_variety=False):
+                retained_names.add(row["exercise_name"])
 
-        for cluster in removed_clusters:
-            if cluster < 0:
+        missing = [name for name in dict.fromkeys(prior_names) if name not in retained_names]
+        for name in missing:
+            swap = swaps.get(name)
+            if swap in eligible.index and try_add(eligible.loc[swap], enforce_variety=False):
                 continue
-            for _, row in today_pool[today_pool["cluster_id"] == cluster].iterrows():
-                if try_add(row, enforce_variety=False, ignore_time=True):
+            if name in eligible.index and try_add(eligible.loc[name], enforce_variety=False):
+                continue
+            if name not in previous_by_name.index:
+                continue
+
+            old = previous_by_name.loc[name]
+            same_category = candidates[candidates["exercise_category"] == old["exercise_category"]]
+            cluster = old["cluster_id"]
+            same_cluster = same_category[same_category["cluster_id"] == cluster]
+            same_target = same_category[same_category["target_muscle"] == old["target_muscle"]]
+            same_group = same_category[same_category["major_muscle_group"] == old["major_muscle_group"]]
+            alternatives = pd.concat([same_cluster[same_cluster["cluster_id"] >= 0], same_target, same_group])
+            for _, row in alternatives.drop_duplicates("exercise_name").iterrows():
+                if try_add(row, enforce_variety=False):
                     break
+
+        # Reserve a finisher only after retaining and replacing prior main exercises.
+        # For a fresh session, leave space for at least one exercise from its focus.
+        finisher_row, finisher_rx = None, None
+        minimum_main = 0 if chosen else min(
+            (duration(row, "Main") for row in today_rows), default=total_budget + 1)
+        chosen_names = {item["row"]["exercise_name"] for item in chosen}
+        for _, row in finisher_pool.iterrows():
+            cost = duration(row, "Finisher")
+            if row["exercise_name"] not in chosen_names and state["time"] + minimum_main + cost <= total_budget:
+                finisher_row, finisher_rx = row, rx_for(row, "Finisher")
+                main_budget -= cost
+                break
 
         unilateral_today = today_pool[today_pool["movement_type"] == "unilateral"]
         for enforce in (True, False):
@@ -833,24 +909,27 @@ def assemble_weekly_plan(ranked, profile, feedback, keep=None):
                     break
 
         for enforce in (True, False):
-            queue = [row for _, row in today_pool.iterrows()]
-            idx = 0
-            while idx < len(queue) and len(chosen) < main_cap and state["time"] < main_budget:
-                try_add(queue[idx], enforce)
-                idx += 1
-
-        if keep is not None:
-            for enforce in (True, False):
-                for _, row in today_pool.iterrows():
-                    if len(chosen) >= main_cap:
-                        break
-                    if feedback.get(row["exercise_name"], {}).get(TAG_TOO_HEAVY, 0) == 0:
-                        try_add(row, enforce, ignore_time=True)
+            for row in today_rows:
+                if len(chosen) >= main_cap or state["time"] >= main_budget:
+                    break
+                try_add(row, enforce)
 
         if not chosen:
+            # Use the full main budget before declaring the session infeasible.
+            finisher_row, finisher_rx = None, None
+            main_budget = total_budget
             fallback = candidates[~candidates["exercise_category"].isin(["mobility", "flexibility"])]
+            fallback = pd.concat([resistance_pool, fallback]).drop_duplicates("exercise_name")
             for _, row in fallback.iterrows():
-                try_add(row, False)
+                if len(chosen) >= main_cap:
+                    break
+                try_add(row, enforce_variety=False)
+        if not chosen:
+            planning_notes.append(f"{day} was omitted because no main exercise fit your current settings, feedback, and time limit.")
+            previous_muscles = set()
+            continue
+        if len(chosen) < len(prior_names):
+            planning_notes.append(f"{day} has a shorter main block because fewer eligible exercises fit the session time.")
 
         ordered_main = sorted(chosen, key=lambda item: 0 if bool(item["row"]["is_compound"]) else 1)
 
@@ -894,7 +973,10 @@ def assemble_weekly_plan(ranked, profile, feedback, keep=None):
             used.add(row["exercise_name"])
         previous_muscles = current_muscles
 
-    return pd.DataFrame(rows_out)
+    plan = pd.DataFrame(rows_out)
+    if planning_notes:
+        plan.attrs["planning_notes"] = planning_notes
+    return plan
 
 
 def _backend_profile():
@@ -942,13 +1024,14 @@ def blacklist_exercise(name):
 def purge_blacklisted(plan_df, rated_days):
     """After a Joint Pain report, rebuild unrated days without the banned exercises."""
     fresh = generate_plan(keep=plan_df)
-    if fresh.empty:
-        return plan_df, ["Could not rebuild the remaining days without the banned exercises."]
     kept = plan_df[plan_df["Day"].isin(rated_days)]
-    rebuilt = fresh[~fresh["Day"].isin(rated_days)]
+    rebuilt = fresh if fresh.empty else fresh[~fresh["Day"].isin(rated_days)]
+    if rebuilt.empty:
+        return kept.copy(), ["No eligible sessions could be rebuilt for the remaining days."]
     combined = pd.concat([kept, rebuilt], ignore_index=True)
     combined["_order"] = combined["Day"].map(WEEKDAYS.index)
     combined = combined.sort_values("_order", kind="stable").drop(columns="_order").reset_index(drop=True)
+    combined.attrs.update(fresh.attrs)
     return combined, ["Your remaining days were rebuilt without those exercises."] if not rebuilt.empty else []
 
 
@@ -977,13 +1060,16 @@ def find_harder_unilateral_variation(exercise_name, profile):
     location = str(profile.get("location", "Home")).strip().lower()
     banned_names = {str(x).lower() for x in st.session_state.blacklisted_exercises}
     banned_patterns = set(st.session_state.blacklisted_patterns)
-    already_used = set(st.session_state.weekly_plan["Exercise"]) if not st.session_state.weekly_plan.empty else set()
+    unavailable = {name.casefold() for name, tags in st.session_state.feedback.items()
+                   if tags.get(TAG_TOO_HEAVY, 0) > 0}
+    if not st.session_state.weekly_plan.empty:
+        unavailable.update(st.session_state.weekly_plan["Exercise"].str.casefold())
 
     pool = exercise_kb[
         (exercise_kb["exercise_category"] == "resistance")
         & (exercise_kb["major_muscle_group"] == muscle_group)
         & (exercise_kb["exercise_name"].str.lower() != exercise_name.strip().lower())
-        & (~exercise_kb["exercise_name"].isin(already_used))
+        & (~exercise_kb["exercise_name"].str.casefold().isin(unavailable))
         & (exercise_kb["equipment_needed"].isin(allowed_equip))
         & (exercise_kb["difficulty_level"].map(LEVEL_RANK).fillna(3) <= max_rank)
         & (exercise_kb["location_suitability"].apply(lambda places: location in [str(p).lower() for p in places]))
@@ -1442,7 +1528,7 @@ def page_home():
     # Hero Card
     with st.container(border=True):
         st.markdown("<h1 style='text-align: center; margin-bottom: 0.2rem;'>💪 FitRecommend</h1>", unsafe_allow_html=True)
-        st.markdown("<h3 style='text-align: center; color: #005EC4; margin-top: 0;'>Personalized Workout Recommender</h3>", unsafe_allow_html=True)
+        st.markdown("<h3 style='text-align: center; color: #059669; margin-top: 0;'>Personalized Workout Recommender</h3>", unsafe_allow_html=True)
         st.markdown(
             "<p style='text-align: center; color: #475569;'>Safe, adaptive resistance plans tailored to your goals, "
             "fitness level, and available equipment.</p>",
@@ -1794,6 +1880,8 @@ def page_plan():
         )
 
     plan_df = st.session_state.weekly_plan
+    for note in plan_df.attrs.get("planning_notes", []):
+        st.warning(note)
     if plan_df.empty:
         st.error("No exercises matched your criteria. Please adjust your equipment, location, or fitness level.")
         return
@@ -1826,11 +1914,11 @@ def page_plan():
 PHOTO_FRAME_CSS = """
 <style>
 .ex-photos {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
     padding: 12px; margin: 8px 0 6px 0;
-    background: #EEF4FC;
-    border: 1px solid #D2E1F4; border-radius: 16px;
-    box-shadow: 0 4px 14px rgba(23, 36, 58, 0.06);
+    background: linear-gradient(180deg, #ECFDF5, #F8FAFC);
+    border: 1.5px solid #6EE7B7; border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(5, 150, 105, 0.08);
 }
 .ex-photos figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .ex-photos .ex-photo {
@@ -1838,12 +1926,12 @@ PHOTO_FRAME_CSS = """
     border: 1px solid #CBD5E1; aspect-ratio: 3 / 2;
     display: flex; align-items: center; justify-content: center;
 }
-.ex-photos img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.ex-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ex-photos figcaption {
     text-align: center; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.03em;
-    color: #284567; text-transform: uppercase;
+    color: #065F46; text-transform: uppercase;
 }
-.ex-photos figcaption span { color: #005EC4; font-weight: 800; margin-right: 5px; }
+.ex-photos figcaption span { color: #059669; font-weight: 800; margin-right: 5px; }
 @media (max-width: 520px) {
     .ex-photos { grid-template-columns: 1fr; gap: 10px; padding: 10px; }
     .ex-photos figcaption { font-size: 0.88rem; }
@@ -1965,7 +2053,7 @@ def page_feedback():
     exercises_today = list(dict.fromkeys(plan_df[plan_df["Day"] == day]["Exercise"]))
     with st.container(border=True):
         st.subheader("Exercise-Specific Flags (Optional)")
-        too_heavy = st.multiselect(f"🏋️ {TAG_TOO_HEAVY} (ranked lower next time)", exercises_today)
+        too_heavy = st.multiselect(f"🏋️ {TAG_TOO_HEAVY} (excluded from future plans)", exercises_today)
         exhausting = st.multiselect(f"😮‍💨 {TAG_EXHAUSTING} (adds rest / shortens cardio)", exercises_today)
         joint_pain = st.multiselect(f"🩹 {TAG_JOINT_PAIN} (permanently replaced with safe alternatives)", exercises_today)
         notes = st.text_area("Session Notes (optional)", placeholder="How did your energy or form feel today?")
@@ -1973,7 +2061,6 @@ def page_feedback():
     if st.button("Submit Feedback ✅", type="primary", use_container_width=True):
         week = st.session_state.week_number
         first_time = day not in st.session_state.week_feedback
-        n_training_days = plan_df["Day"].nunique()
         st.session_state.week_feedback[day] = difficulty
         notes_out = []
 
@@ -2036,7 +2123,9 @@ def page_feedback():
             st.session_state.weekly_plan = new_plan
             notes_out.extend(messages)
 
-        if len(st.session_state.week_feedback) >= n_training_days:
+        remaining_plan = st.session_state.weekly_plan
+        n_remaining_days = remaining_plan["Day"].nunique() if not remaining_plan.empty else 0
+        if len(st.session_state.week_feedback) >= n_remaining_days:
             messages = finish_week()
             notes_out.append(f"Week {week} complete. " + " ".join(messages) + f" Week {week + 1}'s plan is ready.")
 
@@ -2144,7 +2233,7 @@ def page_progress():
                         title=f"{choice} Progression (kg)",
                         labels={"week": "Week", "kg": "Load (kg)"},
                     )
-                    fig.update_traces(line_color="#0066D6", marker_size=9)
+                    fig.update_traces(line_color="#059669", marker_size=9)
                     fig.update_layout(
                         plot_bgcolor="#FFFFFF",
                         paper_bgcolor="#FFFFFF",
