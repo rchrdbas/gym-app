@@ -99,163 +99,127 @@ def full_rerun():
 
 
 def apply_bright_mobile_theme():
-    """Injects a clean, bright daylight theme with enlarged mobile-friendly typography
-    and generous touch targets for smartphone users."""
+    """Apply the daylight styling to the existing Streamlit interface."""
     custom_css = """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-    html, body, .stApp, [class*="st-"], button, input, textarea, select {
-        font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif !important;
-    }
-    /* keep icon fonts working */
-    [data-testid="stIconMaterial"], .material-icons, .material-symbols-rounded {
-        font-family: 'Material Symbols Rounded' !important;
-    }
-    /* 1. Bright, clean daylight background & high-contrast typography */
     :root {
-        --primary-emerald: #059669;
-        --primary-emerald-hover: #047857;
-        --primary-emerald-soft: #ECFDF5;
-        --surface-card: #FFFFFF;
-        --text-main: #0F172A;
-        --text-muted: #475569;
-        --border-subtle: #CBD5E1;
+        --fit-bg: #F2F2F7;
+        --fit-card: #FFFFFF;
+        --fit-border: #DDE2EA;
+        --fit-ink: #17243A;
+        --fit-blue: #005EC4;
+        --fit-tint: #EAF3FF;
     }
 
-    html, body, .stApp {
-        background: radial-gradient(circle at 50% 0%, #ECFDF5 0%, #F8FAFC 45%, #F1F5F9 100%) !important;
-        color: var(--text-main) !important;
-        font-size: 18px !important;
+    .stApp, [data-testid="stAppViewContainer"] {
+        background: var(--fit-bg);
+        color: var(--fit-ink);
     }
 
-    /* Enlarge standard paragraphs, markdown, labels, and captions for mobile readability */
-    .stMarkdown p, .stMarkdown li, .stText, label, .stRadio label, .stCheckbox label {
-        font-size: 1.05rem !important;
-        line-height: 1.6 !important;
-        color: var(--text-main) !important;
+    [data-testid="stHeader"] { background: var(--fit-bg); }
+
+    .block-container {
+        max-width: 54rem;
+        padding: 4.5rem 1.5rem 3rem;
     }
 
-    .stCaption, [data-testid="stCaptionContainer"] p {
-        font-size: 0.95rem !important;
-        line-height: 1.5 !important;
-        color: var(--text-muted) !important;
+    .stMarkdown h1, .stMarkdown h2, .stMarkdown h3 {
+        letter-spacing: -0.025em;
+        line-height: 1.16;
+        overflow-wrap: anywhere;
     }
 
-    h1 {
-        font-size: 2.1rem !important;
-        font-weight: 800 !important;
-        color: #064E3B !important;
-        letter-spacing: -0.02em !important;
+    .stMarkdown h1 { font-size: clamp(1.9rem, 5vw, 2.65rem); }
+    .stMarkdown h2 { font-size: clamp(1.45rem, 4vw, 1.95rem); }
+    .stMarkdown p, .stMarkdown li { line-height: 1.55; }
+    [data-testid="stCaptionContainer"] { overflow-wrap: anywhere; }
+
+    [data-testid="stVerticalBlockBorderWrapper"],
+    [data-testid="stVerticalBlock"][height="auto"]:has(> [data-testid="stElementContainer"]) {
+        min-width: 0;
     }
 
-    h2 {
-        font-size: 1.55rem !important;
-        font-weight: 700 !important;
-        color: #0F172A !important;
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background: var(--fit-card);
+        border: 1px solid var(--fit-border);
+        border-radius: 1rem;
+        box-shadow: 0 2px 10px rgb(23 36 58 / 5%);
     }
 
-    h3 {
-        font-size: 1.25rem !important;
-        font-weight: 700 !important;
-        color: #1E293B !important;
+    [data-testid="stExpander"] details {
+        background: var(--fit-card);
+        border: 1px solid var(--fit-border);
+        border-radius: 0.875rem;
     }
 
-    /* 2. Elevated white cards with crisp borders */
-    div[data-testid="stVerticalBlockBorderWrapper"] {
-        background-color: var(--surface-card) !important;
-        border: 1px solid #D1FAE5 !important;
-        border-radius: 16px !important;
-        padding: 0.35rem !important;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
-        transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+    [data-testid="stExpander"] summary {
+        min-height: 44px;
+        overflow-wrap: anywhere;
     }
 
-    div[data-testid="stVerticalBlockBorderWrapper"]:hover {
-        border-color: #10B981 !important;
-        box-shadow: 0 8px 22px rgba(5, 150, 105, 0.10) !important;
+    .stButton button, .stFormSubmitButton button {
+        min-height: 46px;
+        max-width: 100%;
+        border-radius: 0.75rem;
+        white-space: normal;
     }
 
-    /* 3. Large, thumb-friendly buttons (min 50px height for mobile tap comfort) */
-    .stButton > button {
-        min-height: 50px !important;
-        font-size: 1.05rem !important;
-        font-weight: 700 !important;
-        border-radius: 12px !important;
-        padding: 0.6rem 1.1rem !important;
-        background-color: #FFFFFF !important;
-        color: #065F46 !important;
-        border: 1.5px solid #10B981 !important;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
-        transition: all 0.2s ease-in-out !important;
+    .stButton button[kind="secondary"]:enabled {
+        background: var(--fit-card);
+        color: var(--fit-blue);
+        border-color: #BBD6F6;
     }
 
-    .stButton > button:hover {
-        transform: translateY(-2px) !important;
-        background-color: #ECFDF5 !important;
-        border-color: #059669 !important;
-        color: #047857 !important;
-        box-shadow: 0 6px 16px rgba(5, 150, 105, 0.16) !important;
+    .stButton button[kind="secondary"]:enabled:hover {
+        background: var(--fit-tint);
     }
 
-    .stButton > button:active {
-        transform: scale(0.98) !important;
+    button:focus-visible {
+        outline: 2px solid var(--fit-blue);
+        outline-offset: 2px;
     }
 
-    /* Primary CTA buttons stand out in rich emerald */
-    .stButton > button[kind="primary"] {
-        background: linear-gradient(135deg, #059669 0%, #10B981 100%) !important;
-        color: #FFFFFF !important;
-        border: none !important;
+    .stTextInput input, .stNumberInput input, .stTextArea textarea {
+        font-size: 1rem;
     }
 
-    .stButton > button[kind="primary"]:hover {
-        background: linear-gradient(135deg, #047857 0%, #059669 100%) !important;
-        color: #FFFFFF !important;
+    [data-baseweb="select"] > div, .stNumberInput button {
+        min-height: 44px;
     }
 
-    /* 4. Larger inputs, pills, segmented controls, tabs, and metrics */
-    input, textarea, select, [data-baseweb="select"] > div {
-        font-size: 1.05rem !important;
-        min-height: 46px !important;
-        border-radius: 10px !important;
-    }
-
+    [data-baseweb="tab-list"] { gap: 0.375rem; }
     button[data-baseweb="tab"] {
-        font-size: 1.02rem !important;
-        font-weight: 600 !important;
-        padding: 0.65rem 0.9rem !important;
-        min-height: 46px !important;
+        min-height: 44px;
+        padding-inline: 0.8rem;
+        white-space: nowrap;
     }
 
-    [data-testid="stMetricValue"] {
-        font-size: 1.65rem !important;
-        font-weight: 800 !important;
-        color: #065F46 !important;
+    [data-testid="stMetricValue"], .stNumberInput input {
+        font-variant-numeric: tabular-nums;
     }
 
-    [data-testid="stMetricLabel"] {
-        font-size: 0.98rem !important;
-        font-weight: 600 !important;
-        color: #475569 !important;
+    [data-testid="stMetricValue"] > div {
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 
-    /* Alert boxes (info, success, warning) readable on bright background */
-    [data-testid="stAlert"] p {
-        font-size: 1.02rem !important;
-        line-height: 1.55 !important;
-    }
-
-    /* Mobile viewport adjustments */
     @media (max-width: 640px) {
-        .block-container {
-            padding-top: 1.1rem !important;
-            padding-left: 0.85rem !important;
-            padding-right: 0.85rem !important;
-            padding-bottom: 2.5rem !important;
+        .block-container { padding: 3.75rem 1rem 2.5rem; }
+        .block-container [data-testid="stHorizontalBlock"] {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.625rem;
         }
-        h1 { font-size: 1.85rem !important; }
-        h2 { font-size: 1.38rem !important; }
-        h3 { font-size: 1.18rem !important; }
+        .block-container [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+            width: 100% !important;
+            min-width: 0 !important;
+            flex: 0 1 auto !important;
+        }
+        .block-container [data-baseweb="tab-list"] {
+            overflow-x: auto;
+            overscroll-behavior-inline: contain;
+        }
+        .block-container [data-baseweb="tab-list"] button { flex-shrink: 0; }
     }
     </style>
     """
@@ -1478,7 +1442,7 @@ def page_home():
     # Hero Card
     with st.container(border=True):
         st.markdown("<h1 style='text-align: center; margin-bottom: 0.2rem;'>💪 FitRecommend</h1>", unsafe_allow_html=True)
-        st.markdown("<h3 style='text-align: center; color: #059669; margin-top: 0;'>Personalized Workout Recommender</h3>", unsafe_allow_html=True)
+        st.markdown("<h3 style='text-align: center; color: #005EC4; margin-top: 0;'>Personalized Workout Recommender</h3>", unsafe_allow_html=True)
         st.markdown(
             "<p style='text-align: center; color: #475569;'>Safe, adaptive resistance plans tailored to your goals, "
             "fitness level, and available equipment.</p>",
@@ -1862,11 +1826,11 @@ def page_plan():
 PHOTO_FRAME_CSS = """
 <style>
 .ex-photos {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
     padding: 12px; margin: 8px 0 6px 0;
-    background: linear-gradient(180deg, #ECFDF5, #F8FAFC);
-    border: 1.5px solid #6EE7B7; border-radius: 16px;
-    box-shadow: 0 4px 14px rgba(5, 150, 105, 0.08);
+    background: #EEF4FC;
+    border: 1px solid #D2E1F4; border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(23, 36, 58, 0.06);
 }
 .ex-photos figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .ex-photos .ex-photo {
@@ -1874,12 +1838,12 @@ PHOTO_FRAME_CSS = """
     border: 1px solid #CBD5E1; aspect-ratio: 3 / 2;
     display: flex; align-items: center; justify-content: center;
 }
-.ex-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ex-photos img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .ex-photos figcaption {
     text-align: center; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.03em;
-    color: #065F46; text-transform: uppercase;
+    color: #284567; text-transform: uppercase;
 }
-.ex-photos figcaption span { color: #059669; font-weight: 800; margin-right: 5px; }
+.ex-photos figcaption span { color: #005EC4; font-weight: 800; margin-right: 5px; }
 @media (max-width: 520px) {
     .ex-photos { grid-template-columns: 1fr; gap: 10px; padding: 10px; }
     .ex-photos figcaption { font-size: 0.88rem; }
@@ -2180,7 +2144,7 @@ def page_progress():
                         title=f"{choice} Progression (kg)",
                         labels={"week": "Week", "kg": "Load (kg)"},
                     )
-                    fig.update_traces(line_color="#059669", marker_size=9)
+                    fig.update_traces(line_color="#0066D6", marker_size=9)
                     fig.update_layout(
                         plot_bgcolor="#FFFFFF",
                         paper_bgcolor="#FFFFFF",
