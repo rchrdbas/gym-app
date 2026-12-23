@@ -19,13 +19,17 @@ UI_MARKER = "# 3. UI PAGES"
 
 
 def default_app():
-    """Find the app file: ../fitrecommend*.py (repo layout) or ./fitrecommend*.py."""
+    """Prefer the app beside these scripts; use --app for a different file."""
     here = Path(__file__).resolve().parent
-    for folder in (here.parent, here, Path.cwd()):
+    for folder in (here, Path.cwd(), here.parent):
+        for filename in ("fitrecommend (1).py", "gymapp.py", "fitrecommend.py"):
+            candidate = folder / filename
+            if candidate.is_file():
+                return str(candidate)
         found = sorted(folder.glob("fitrecommend*.py"))
         if found:
             return str(found[0])
-    return "fitrecommend.py"
+    return str(here / "fitrecommend (1).py")
 
 
 class _SessionState(dict):
