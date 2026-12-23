@@ -25,7 +25,7 @@ from engine_loader import default_app, load_engine
 
 RULES = {
     "R1_equipment": "Only equipment the user has (or bodyweight)",
-    "R2_level": "No exercise above the user's level",
+    "R2_level": "No exercise above the user's currently permitted difficulty tier",
     "R3_location": "Every exercise suits the workout place",
     "R4_age50_no_jumps": "No jump or plyometric exercise for users aged 50+",
     "R5_joint_pain_ban": "A banned exercise (joint pain) never appears",
@@ -103,8 +103,13 @@ def check_plan(eng, profile, plan):
                                         if c == "plyometrics" or "jump" in n.lower() or "plyometric" in n.lower()])
     else:
         result["R4_age50_no_jumps"] = (True, "not applicable (under 50)")
-    banned = eng.blacklist_mask(rows.reset_index(), profile["blacklisted_exercises"], profile["blacklisted_patterns"])
-    fail_list("R5_joint_pain_ban", list(rows.index[banned.values]))
+    # Independent check of names AND movement/muscle combinations; do not call
+    # the engine's own blacklist implementation to validate that implementation.
+    banned_names = {str(n).casefold() for n in profile["blacklisted_exercises"]}
+    banned_patterns = {tuple(p) for p in profile["blacklisted_patterns"]}
+    fail_list("R5_joint_pain_ban", [name for name, action, group in
+        zip(rows.index, rows["joint_action"], rows["major_muscle_group"])
+        if name.casefold() in banned_names or (action, group) in banned_patterns])
 
     n_days = plan["Day"].nunique()
     wanted = int(profile["preferred_days_per_week"])
@@ -115,7 +120,9 @@ def check_plan(eng, profile, plan):
     over = [f"{d}: {s / 60:.1f} min > {limit / 60:.0f} min" for d, s in day_seconds.items() if s > limit]
     fail_list("R7_time", over)
 
-    mains = plan[plan["Section"] == "Main"].groupby("Day").size()
+    # Merely labelling cardio "Main" must not satisfy this requirement.
+    resistance_names = set(kb.index[kb["exercise_category"] == "resistance"])
+    mains = plan[(plan["Section"] == "Main") & plan["Exercise"].isin(resistance_names)].groupby("Day").size()
     no_main = [d for d in plan["Day"].unique() if mains.get(d, 0) == 0]
     fail_list("R8_main_block", no_main)
     return result
@@ -128,12 +135,14 @@ def main():
     parser.add_argument("--app", default=default_app(), help="path to the app file (default: found automatically)")
     parser.add_argument("--out", default="results", help="output folder")
     args = parser.parse_args()
+    if args.n < 1:
+        parser.error("--n must be positive")
 
     eng = load_engine(args.app)
     rng = random.Random(args.seed)
     equipment_options = eng.equipment_choices(eng.exercise_kb)
     out = Path(args.out)
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
 
     profile_rows, failure_rows = [], []
     for i in range(1, args.n + 1):
