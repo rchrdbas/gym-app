@@ -45,7 +45,7 @@ MAX_RESISTANCE_EXERCISES = 8        # safety cap so very long sessions don't exp
 MIN_UNILATERAL_PER_SESSION = 1      # at least this many one-limb exercises per session
 
 # Progressive-overload settings (see evaluate_week below).
-# Sets never change. Each week the reps go up; when they reach the top of the rep
+# Sets stay fixed. Favourable feedback may raise reps; when they reach the top of the rep
 # target, the user adds weight and the reps start again ("double progression").
 PERFECT_REP_STEP = 1                # a "Perfect" week adds 1 rep per set
 EASY_REP_STEP = 2                   # a "Too Easy" week adds 2 reps per set
@@ -53,7 +53,7 @@ MAX_BODYWEIGHT_EXTRA_REPS = 10      # exercises without weights can grow this fa
 MAX_DIFFICULTY_BUMP = 1             # allow at most ONE tier above the self-rated level
 
 # Fixed / limited dumbbell weight progression settings (when user cannot add heavier dumbbells):
-#   Tier 1: Capped rep-range climb (e.g., target 7 -> user did 10 -> next target 11, up to ceiling)
+#   Tier 1: Capped rep-range climb (e.g., target 7 -> user did 10 -> next target 8–9, up to ceiling)
 #   Tier 2: Time-Under-Tension tempo modifier (3-1-1-0) once rep ceiling is reached
 #   Tier 3: Biomechanical / unilateral exercise swap once rep ceiling is mastered with tempo
 FIXED_DB_COMPOUND_CEILING = 15      # rep ceiling for compound exercises at max dumbbell weight
@@ -276,6 +276,7 @@ def new_progression():
         "difficulty_bump": 0,    # how many tiers above your level we may recommend
         "exercise_states": {},   # per-exercise fixed-dumbbell overrides: {name: {"target_reps", "tempo_active", "ceiling_hits", "tier", "note"}}
         "exercise_swaps": {},    # Tier-3 biomechanical swaps: {old_name: new_unilateral_or_harder_name}
+        "pending_fixed_feedback": {},  # per-exercise observations, committed once at week end
         "history": [],           # human-readable log shown on the Progress page
     }
 
@@ -413,12 +414,10 @@ def safety_filter(exercises, profile):
     location = profile["workout_location"].strip().lower()
     banned_names = {str(x).lower() for x in profile.get("blacklisted_exercises", [])}
     banned_patterns = set(profile.get("blacklisted_patterns", []))
-    swapped_targets = {str(x).lower() for x in (profile.get("progression") or {}).get("exercise_swaps", {}).values()}
-
     rows = exercises.copy()
     level_nums = rows["difficulty_level"].map(LEVEL_RANK).fillna(3)
-    is_swapped_in = rows["exercise_name"].astype(str).str.lower().isin(swapped_targets)
-    rows = rows[(level_nums <= user_level) | (is_swapped_in & (level_nums <= min(3, user_level + 1)))]
+    # Progression swaps must satisfy the same hard difficulty rule as all other exercises.
+    rows = rows[level_nums <= user_level]
     rows = rows[rows["equipment_needed"].astype(str).str.lower().isin(allowed_equipment) | (rows["equipment_needed"] == "bodyweight")]
     rows = rows[rows["location_suitability"].apply(lambda places: location in [str(p).lower() for p in places])]
     if int(profile.get("age") or 0) >= SENIOR_AGE:
@@ -519,15 +518,15 @@ def rank_exercises(safe_pool, profile, feedback):
     scores = cosine_similarity(matrix[-1], matrix[:-1]).ravel()
 
     ranked = safe_pool.copy()
+    ranked["cosine_similarity"] = scores
     ranked["recommendation_score"] = scores
 
     own_level = LEVEL_NAMES[effective_level_rank(profile)]
     ranked.loc[ranked["difficulty_level"].astype(str).str.lower() == own_level, "recommendation_score"] += SAME_LEVEL_BONUS
 
-    for idx, row in ranked.iterrows():
-        ranked.loc[idx, "recommendation_score"] -= feedback_penalty(feedback.get(row["exercise_name"], {}))
-
-    return ranked.sort_values("recommendation_score", ascending=False).reset_index(drop=True)
+    ranked["recommendation_score"] -= ranked["exercise_name"].map(
+        lambda name: feedback_penalty(feedback.get(name, {})))
+    return ranked.sort_values("recommendation_score", ascending=False, kind="stable").reset_index(drop=True)
 
 
 # ---------------------------------------------------------------------------
@@ -672,7 +671,8 @@ def prescribe_exercise(row, user_goal, session_minutes, progression, feedback, s
         # Apply per-exercise Fixed-Dumbbell Progression override if present
         ex_state = (progression.get("exercise_states") or {}).get(row["exercise_name"])
         if ex_state is not None:
-            reps = int(ex_state.get("target_reps", reps))
+            reps = max(low, min(int(ex_state.get("target_reps", reps)),
+                                fixed_db_rep_ceiling(row["is_compound"])))
             tempo_active = bool(ex_state.get("tempo_active", False))
 
     rest += 15 * exhausted
@@ -700,6 +700,7 @@ def build_plan_row(row, rx, day, focus, section):
         "Instructions": row["instructions"],
         "Seconds": rx["seconds"] + rx["setup"],
         "Score": round(float(row.get("recommendation_score", 0) or 0), 3),
+        "Similarity": round(float(row.get("cosine_similarity", 0) or 0), 4),
     }
 
 
@@ -731,6 +732,31 @@ def pick_support_exercises(pool, groups, target_seconds, section, exclude_names,
     return picked
 
 
+def fit_prescription_to_budget(row, rx, available_seconds, minimum_reps):
+    """Return a copy of the desired prescription that fits, or None.
+    Never shortens rest, removes sets, changes tempo, or crosses the starting rep floor.
+    Applied only to resistance exercises when retaining/replacing prior main exercises.
+    """
+    cost = rx["seconds"] + rx["setup"]
+    if cost <= available_seconds:
+        return rx
+    reps = rx.get("target_reps")
+    if row["exercise_category"] != "resistance" or reps is None:
+        return None
+    sides = 2 if row["movement_type"] == "unilateral" else 1
+    sec_per_rep = TEMPO_SECONDS_PER_REP if "tempo" in rx["reps"] else SECONDS_PER_REP
+    saving = rx["sets"] * sides * sec_per_rep
+    reduction = int(np.ceil((cost - available_seconds) / saving))
+    fitted = reps - reduction
+    if fitted < minimum_reps:
+        return None
+    adjusted = dict(rx)
+    adjusted["target_reps"] = fitted
+    adjusted["reps"] = re.sub(r"^\d+", str(fitted), rx["reps"], count=1)
+    adjusted["seconds"] = rx["seconds"] - reduction * saving
+    return adjusted
+
+
 def assemble_weekly_plan(ranked, profile, feedback, keep=None):
     """STEP C: build the weekly schedule."""
     n_days = int(np.clip(profile["preferred_days_per_week"], 2, 6))
@@ -751,11 +777,14 @@ def assemble_weekly_plan(ranked, profile, feedback, keep=None):
         return plan
 
     progression = profile.get("progression") or new_progression()
+    if not profile.get("limited_dumbbell_weight", False):
+        progression = {**progression, "exercise_states": {}, "exercise_swaps": {}}
     swaps = progression.get("exercise_swaps") or {}
     user_goal = str(profile.get("fitness_goal", "General Fitness")).lower().replace(" ", "_")
     split_days = training_days(profile, n_days)
     level_rank = LEVEL_RANK.get(str(profile.get("self_rated_fitness_level", "beginner")).lower(), 1)
     age = int(profile.get("age") or 0)
+    minimum_reps, _, _ = rep_limits(user_goal, level_rank)
 
     total_budget = session_minutes * 60
     if COUNT_WARMUP_COOLDOWN_IN_DURATION:
@@ -818,7 +847,7 @@ def assemble_weekly_plan(ranked, profile, feedback, keep=None):
         chosen, session_muscles, state = [], set(), {"time": 0}
         main_cap = MAX_RESISTANCE_EXERCISES
 
-        def try_add(row, enforce_variety=True):
+        def try_add(row, enforce_variety=True, allow_rep_fit=False, reserve=0):
             name = row["exercise_name"]
             if len(chosen) >= main_cap:
                 return False
@@ -828,9 +857,22 @@ def assemble_weekly_plan(ranked, profile, feedback, keep=None):
             muscle = str(row["target_muscle"]).lower()
             if enforce_variety and category == "resistance" and (muscle in previous_muscles or muscle in session_muscles):
                 return False
+            # Only resistance exercises qualify for the main block.
+            if category != "resistance":
+                return False
             rx = rx_for(row, "Main")
+            if allow_rep_fit:
+                desired = rx
+                rx = fit_prescription_to_budget(row, rx, main_budget - state["time"] - reserve,
+                                                minimum_reps)
+                if rx is None:
+                    return False
+                if rx["target_reps"] != desired["target_reps"]:
+                    planning_notes.append(
+                        f"{day}: {name} target held at {rx['target_reps']} reps "
+                        f"(planned {desired['target_reps']}) to fit your time limit.")
             cost = rx["seconds"] + rx["setup"]
-            if state["time"] + cost > main_budget:
+            if state["time"] + cost + reserve > main_budget:
                 return False
             chosen.append({"row": row, "rx": rx})
             state["time"] += cost
@@ -849,21 +891,38 @@ def assemble_weekly_plan(ranked, profile, feedback, keep=None):
 
         eligible = candidates.drop_duplicates("exercise_name").set_index("exercise_name", drop=False)
         retained = [eligible.loc[name] for name in dict.fromkeys(prior_names)
-                    if name in eligible.index and name not in swaps]
-        # Keep the largest feasible subset when progression makes the old block too long.
-        if sum(duration(row, "Main") for row in retained) > main_budget:
-            retained.sort(key=lambda row: duration(row, "Main"))
+                    if name in eligible.index and name not in swaps and
+                    eligible.loc[name]["exercise_category"] == "resistance"]
+        # When progressed reps would overflow the session, reserve the minimum
+        # feasible cost for each retained exercise before allocating extra reps.
+        def minimum_cost(row):
+            rx = rx_for(row, "Main")
+            sides = 2 if row["movement_type"] == "unilateral" else 1
+            tempo = TEMPO_SECONDS_PER_REP if "tempo" in rx["reps"] else SECONDS_PER_REP
+            return duration(row, "Main") - max(0, rx["target_reps"] - minimum_reps) * rx["sets"] * sides * tempo
+
         retained_names = set()
-        for row in retained:
-            if try_add(row, enforce_variety=False):
-                retained_names.add(row["exercise_name"])
+        if sum(duration(row, "Main") for row in retained) <= main_budget:
+            for row in retained:
+                if try_add(row, enforce_variety=False):
+                    retained_names.add(row["exercise_name"])
+        else:
+            # If all retained exercises cannot fit even at the starting target,
+            # retain the largest feasible subset rather than exceed the limit.
+            if sum(minimum_cost(row) for row in retained) > main_budget:
+                retained.sort(key=minimum_cost)
+            for pos, row in enumerate(retained):
+                reserve = min(sum(minimum_cost(r) for r in retained[pos + 1:]),
+                              max(0, main_budget - state["time"] - minimum_cost(row)))
+                if try_add(row, enforce_variety=False, allow_rep_fit=True, reserve=reserve):
+                    retained_names.add(row["exercise_name"])
 
         missing = [name for name in dict.fromkeys(prior_names) if name not in retained_names]
         for name in missing:
             swap = swaps.get(name)
-            if swap in eligible.index and try_add(eligible.loc[swap], enforce_variety=False):
+            if swap in eligible.index and try_add(eligible.loc[swap], enforce_variety=False, allow_rep_fit=True):
                 continue
-            if name in eligible.index and try_add(eligible.loc[name], enforce_variety=False):
+            if name in eligible.index and try_add(eligible.loc[name], enforce_variety=False, allow_rep_fit=True):
                 continue
             if name not in previous_by_name.index:
                 continue
@@ -871,13 +930,15 @@ def assemble_weekly_plan(ranked, profile, feedback, keep=None):
             old = previous_by_name.loc[name]
             same_category = candidates[candidates["exercise_category"] == old["exercise_category"]]
             cluster = old["cluster_id"]
-            same_cluster = same_category[same_category["cluster_id"] == cluster]
-            same_target = same_category[same_category["target_muscle"] == old["target_muscle"]]
             same_group = same_category[same_category["major_muscle_group"] == old["major_muscle_group"]]
+            same_cluster = same_group[same_group["cluster_id"] == cluster]
+            same_target = same_group[same_group["target_muscle"] == old["target_muscle"]]
             alternatives = pd.concat([same_cluster[same_cluster["cluster_id"] >= 0], same_target, same_group])
             for _, row in alternatives.drop_duplicates("exercise_name").iterrows():
-                if try_add(row, enforce_variety=False):
+                if try_add(row, enforce_variety=False, allow_rep_fit=True):
                     break
+            else:
+                planning_notes.append(f"{day}: no eligible, time-fitting same-muscle substitute for {name}.")
 
         # Reserve a finisher only after retaining and replacing prior main exercises.
         # For a fresh session, leave space for at least one exercise from its focus.
@@ -918,12 +979,10 @@ def assemble_weekly_plan(ranked, profile, feedback, keep=None):
             # Use the full main budget before declaring the session infeasible.
             finisher_row, finisher_rx = None, None
             main_budget = total_budget
-            fallback = candidates[~candidates["exercise_category"].isin(["mobility", "flexibility"])]
-            fallback = pd.concat([resistance_pool, fallback]).drop_duplicates("exercise_name")
-            for _, row in fallback.iterrows():
+            for _, row in resistance_pool.iterrows():
                 if len(chosen) >= main_cap:
                     break
-                try_add(row, enforce_variety=False)
+                try_add(row, enforce_variety=False, allow_rep_fit=True)
         if not chosen:
             planning_notes.append(f"{day} was omitted because no main exercise fit your current settings, feedback, and time limit.")
             previous_muscles = set()
@@ -990,6 +1049,7 @@ def _backend_profile():
         "session_duration_minutes": p.get("duration"),
         "self_rated_fitness_level": p.get("level"),
         "progression": st.session_state.progression,
+        "limited_dumbbell_weight": bool(p.get("limited_dumbbell_weight", False)),
         "blacklisted_exercises": st.session_state.blacklisted_exercises,
         "blacklisted_patterns": st.session_state.blacklisted_patterns,
     }
@@ -1054,7 +1114,7 @@ def find_harder_unilateral_variation(exercise_name, profile):
     joint_action = row["joint_action"]
     cluster_id = int(row["cluster_id"])
     curr_rank = LEVEL_RANK.get(str(row["difficulty_level"]).lower(), 1)
-    max_rank = min(3, LEVEL_RANK.get(str(profile.get("level", "Beginner")).lower(), 1) + 1)
+    max_rank = effective_level_rank(_backend_profile())
 
     allowed_equip = {str(x).strip().lower() for x in (profile.get("equipment") or [])} | {"bodyweight"}
     location = str(profile.get("location", "Home")).strip().lower()
@@ -1087,8 +1147,9 @@ def find_harder_unilateral_variation(exercise_name, profile):
     pool["same_cluster"] = ((pool["cluster_id"] == cluster_id) & (cluster_id >= 0)).astype(int)
     pool["harder_level"] = (pool["difficulty_level"].map(LEVEL_RANK).fillna(1) > curr_rank).astype(int)
 
-    # Require at least unilateral OR harder difficulty so it is genuinely a progression
-    upgraded = pool[(pool["is_unilateral"] == 1) | (pool["harder_level"] == 1)]
+    # A unilateral upgrade stays within the permitted difficulty and muscle group.
+    upgraded = pool[(pool["is_unilateral"] == 1) &
+                    ((row["movement_type"] != "unilateral") | (pool["harder_level"] == 1))]
     if upgraded.empty:
         return None
 
@@ -1100,11 +1161,52 @@ def find_harder_unilateral_variation(exercise_name, profile):
 
 
 def update_fixed_dumbbell_exercise(prog, exercise_name, recommended_reps, actual_reps, day_difficulty, profile):
+    """Record feedback for one weekly update; repeated sessions cannot stack increments."""
+    if not profile.get("limited_dumbbell_weight", False):
+        return f"{exercise_name}: standard weekly progression applies."
+    weight = st.session_state.weights.get(exercise_name)
+    if weight is None or weight < float(profile.get("max_dumbbell_kg", 10.0)) - 0.01:
+        return f"{exercise_name}: fixed-weight progression requires a logged load at the configured limit."
+    pending = prog.setdefault("pending_fixed_feedback", {})
+    pending.setdefault(exercise_name, []).append({
+        "recommended": int(recommended_reps), "actual": int(actual_reps),
+        "rating": day_difficulty,
+    })
+    return f"{exercise_name}: feedback recorded for the next weekly progression update."
+
+
+def commit_fixed_dumbbell_feedback(prog, ratings, profile):
+    """Apply one conservative update per exercise, with Too Hard taking weekly priority."""
+    pending = prog.pop("pending_fixed_feedback", {}) or {}
+    prog["pending_fixed_feedback"] = {}
+    messages = []
+    ss = st.session_state
+    banned = ss.blacklisted_exercises
+    patterns = ss.blacklisted_patterns
+    for name, observations in pending.items():
+        if not observations:
+            continue
+        match = exercise_kb[exercise_kb["exercise_name"] == name]
+        if (match.empty or name.lower() in banned or
+            bool(blacklist_mask(match, banned, patterns).any()) or
+            ss.feedback.get(name, {}).get(TAG_TOO_HEAVY, 0) > 0):
+            continue
+        # The lowest completed rep count provides a conservative basis if repeated.
+        rec = min(o["recommended"] for o in observations)
+        actual = min(o["actual"] for o in observations)
+        exercise_ratings = [o["rating"] for o in observations]
+        rating = ("Too Hard" if "Too Hard" in ratings or "Too Hard" in exercise_ratings
+                  else "Too Easy" if all(r == "Too Easy" for r in exercise_ratings) else "Perfect")
+        messages.append(_apply_fixed_dumbbell_feedback(prog, name, rec, actual, rating, profile))
+    return messages
+
+
+def _apply_fixed_dumbbell_feedback(prog, exercise_name, recommended_reps, actual_reps, day_difficulty, profile):
     """
     Adapts a single dumbbell exercise when the user cannot add more weight (or beats target reps):
-      - Example: recommended_reps = 7, actual_reps = 10 -> updates baseline and sets next target
-        to 11 reps ('Perfect') or 12 reps ('Too Easy'), climbing safely toward 15/20 ceiling.
-      - Hitting ceiling (15 compound / 20 isolation) for 2 sessions -> activates 3-1-1-0 tempo
+      - Example: recommended_reps = 7, actual_reps = 10 -> sets next target
+        to 8 reps ('Perfect') or 9 reps ('Too Easy'), climbing safely toward 15/20 ceiling.
+      - Hitting ceiling (15 compound / 20 isolation) for 2 weeks -> activates 3-1-1-0 tempo
         and resets target reps back to starting reps (e.g., 7).
       - Hitting ceiling again WITH tempo active -> swaps to a harder unilateral exercise in the
         same muscle group and resets tempo & reps to starting reps.
@@ -1150,7 +1252,7 @@ def update_fixed_dumbbell_exercise(prog, exercise_name, recommended_reps, actual
         return msg
 
     # 2. Rep ceiling reached (15 for compounds, 20 for isolations)
-    if actual_reps >= ceiling:
+    if recommended_reps >= ceiling and actual_reps >= ceiling:
         ceiling_hits += 1
         state["ceiling_hits"] = ceiling_hits
 
@@ -1177,14 +1279,14 @@ def update_fixed_dumbbell_exercise(prog, exercise_name, recommended_reps, actual
             state["tier"] = 2
             state["ceiling_hits"] = 0
             state["target_reps"] = start_reps
-            msg = (f"{exercise_name}: Hit {ceiling}-rep ceiling for {FIXED_DB_CEILING_CONFIRM} sessions at max dumbbell weight -> "
+            msg = (f"{exercise_name}: Hit {ceiling}-rep ceiling for {FIXED_DB_CEILING_CONFIRM} weeks -> "
                    f"activated **3-1-1-0 slow tempo** (3s lowering + 1s pause) and reset target to {start_reps} reps.")
             state["note"] = msg
             return msg
 
         state["target_reps"] = ceiling
         msg = (f"{exercise_name}: Hit {actual_reps}/{ceiling} ceiling reps ({ceiling_hits}/{FIXED_DB_CEILING_CONFIRM} confirmation). "
-               f"Hold {ceiling} reps one more session before advancing tier.")
+               f"Hold {ceiling} reps one more week before advancing tier.")
         state["note"] = msg
         return msg
 
@@ -1192,7 +1294,7 @@ def update_fixed_dumbbell_exercise(prog, exercise_name, recommended_reps, actual
     if actual_reps > recommended_reps:
         state["ceiling_hits"] = 0
         step = FIXED_DB_MAX_REP_JUMP if day_difficulty == "Too Easy" else 1
-        new_reps = min(actual_reps + step, ceiling)
+        new_reps = min(recommended_reps + step, ceiling)
         state["target_reps"] = new_reps
         state["tier"] = 2 if tempo_active else 1
         msg = (f"{exercise_name}: Recommended {recommended_reps} reps, you did {actual_reps} reps with fixed dumbbell weight -> "
@@ -1268,10 +1370,17 @@ def finish_week():
     can_unlock = level_rank + prog["difficulty_bump"] < 3
     bump_before = prog["difficulty_bump"]
     last_plan = st.session_state.weekly_plan
-    messages, weight_up = evaluate_week(prog, list(st.session_state.week_feedback.values()),
+    ratings = list(st.session_state.week_feedback.values())
+    messages, weight_up = evaluate_week(prog, ratings,
                                         top_weighted - low, top_bodyweight - low, can_unlock)
+    if ratings:
+        messages.extend(commit_fixed_dumbbell_feedback(prog, ratings, profile))
     if weight_up and not profile.get("limited_dumbbell_weight"):
         prog["weight_up_week"] = week + 1
+    if profile.get("limited_dumbbell_weight") and weight_up:
+        messages[0] = ("Completed the standard repetition cycle. For fixed-weight exercises, "
+                       "use the separate recorded fixed-weight progression targets; "
+                       "no increase beyond your available load is required.")
     for message in messages:
         prog["history"].append(f"Week {week}: {message}")
     st.session_state.week_number += 1
@@ -1397,6 +1506,7 @@ def serialise_state():
         elif key == "blacklisted_patterns":
             value = sorted([list(p) for p in value])
         data[key] = value
+    data["weekly_plan_notes"] = list(st.session_state.weekly_plan.attrs.get("planning_notes", []))
     return json.dumps(data, sort_keys=True, default=str)
 
 
@@ -1417,6 +1527,7 @@ def restore_state(data):
         elif key == "profile":
             value = {**default_profile, **value}
         st.session_state[key] = value
+    st.session_state.weekly_plan.attrs["planning_notes"] = list(data.get("weekly_plan_notes") or [])
 
 
 def reset_to_defaults():
@@ -1870,7 +1981,7 @@ def page_plan():
         )
     elif prog["weight_up_week"] == st.session_state.week_number:
         st.success("🏋️ **Time to level up your weight!** You hit the top of your rep range last week. "
-                   "Increase weights by ~1–2.5 kg and restart from the lower rep target.")
+                   "Choose a manageable available load increase and restart from the lower rep target.")
 
     with st.expander("💡 How to pick weights & progress"):
         st.write(
@@ -1888,6 +1999,8 @@ def page_plan():
 
     session_minutes = int(p.get("duration", 60))
     days_list = list(plan_df['Day'].unique())
+    if len(days_list) < int(p.get("days", len(days_list))):
+        st.warning("Fewer training days could be generated than requested. No excluded exercise was reintroduced. Review your equipment or schedule.")
     n_rated, n_days = len(st.session_state.week_feedback), len(days_list)
 
     # Visual Weekly Completion Bar
@@ -1990,7 +2103,7 @@ def page_exercise_detail():
         reasons = f"""
         ✓ Matches your **{st.session_state.profile.get('goal')}** goal  
         ✓ Available at your selected location (**{st.session_state.profile.get('location')}**)  
-        ✓ Suitable for your **{st.session_state.profile.get('level')}** fitness level  
+        ✓ Within your currently permitted difficulty tier  
         ✓ Uses equipment you have (**{ex['Equipment']}**)
         """
         if ex["Type"] == "Compound":
@@ -2000,8 +2113,10 @@ def page_exercise_detail():
         if kb_row is not None and str(kb_row.get("rating", "")).strip() not in ("", "nan"):
             reasons += f"\n        ✓ Highly rated by users ({float(kb_row['rating']):.1f} / 10 on megaGym)"
         st.success(reasons)
+        if "Similarity" in ex and pd.notna(ex["Similarity"]):
+            st.caption(f"Profile feature similarity: {float(ex['Similarity'])*100:.1f}% (cosine similarity, not a safety probability)")
         if "Score" in ex and str(ex["Score"]) not in ("", "nan"):
-            st.caption(f"Profile match score: {float(ex['Score']):.2f}")
+            st.caption(f"Adjusted ranking score: {float(ex['Score']):.2f} (includes bonuses and feedback penalties)")
 
 
 def page_feedback():
@@ -2055,7 +2170,7 @@ def page_feedback():
         st.subheader("Exercise-Specific Flags (Optional)")
         too_heavy = st.multiselect(f"🏋️ {TAG_TOO_HEAVY} (excluded from future plans)", exercises_today)
         exhausting = st.multiselect(f"😮‍💨 {TAG_EXHAUSTING} (adds rest / shortens cardio)", exercises_today)
-        joint_pain = st.multiselect(f"🩹 {TAG_JOINT_PAIN} (permanently replaced with safe alternatives)", exercises_today)
+        joint_pain = st.multiselect(f"🩹 {TAG_JOINT_PAIN} (excluded from future plans; alternatives when available)", exercises_today)
         notes = st.text_area("Session Notes (optional)", placeholder="How did your energy or form feel today?")
 
     if st.button("Submit Feedback ✅", type="primary", use_container_width=True):
@@ -2103,7 +2218,7 @@ def page_feedback():
                 at_weight_cap = (kg is None) or (float(kg) >= max_db_kg - 0.01)
                 is_db = is_dumbbell_equipment(equipment)
                 has_existing_state = name in (prog.get("exercise_states") or {})
-                if is_db and ((limited_db and at_weight_cap) or done_reps > rec_reps or has_existing_state):
+                if first_time and is_db and limited_db and at_weight_cap and kg is not None:
                     ex_msg = update_fixed_dumbbell_exercise(
                         prog=prog,
                         exercise_name=name,
@@ -2192,8 +2307,8 @@ def page_progress():
             st.markdown(f"""
 - **Standard Double Progression:** **Perfect** week: +{PERFECT_REP_STEP} rep/set | **Too Easy** week: +{EASY_REP_STEP} reps/set | **Too Hard** week: −1 rep/set. Reaching **{top_weighted} reps** prompts a weight increase and resets reps to **{low}**.
 - **Fixed / Limited Dumbbell Weight Ladder:**
-  1. **Tier 1 (Capped Rep Climb):** If target is **7 reps** and you complete **10 reps**, your next target jumps to **11–12 reps** and climbs toward **{FIXED_DB_COMPOUND_CEILING} reps** (compounds) or **{FIXED_DB_ISOLATION_CEILING} reps** (isolations).
-  2. **Tier 2 (`3-1-1-0` Slow Tempo):** After hitting the rep ceiling twice at max weight, reps reset to **{low}** with a **3-second lowering phase + 1-second pause**.
+  1. **Tier 1 (Capped Rep Climb):** If target is **7 reps** and you complete **10 reps**, your next weekly target increases to **8–9 reps** and climbs toward **{FIXED_DB_COMPOUND_CEILING} reps** (compounds) or **{FIXED_DB_ISOLATION_CEILING} reps** (isolations).
+  2. **Tier 2 (`3-1-1-0` Slow Tempo):** After confirming the rep ceiling in two consecutive rated weeks at max weight, reps reset to **{low}** with a **3-second lowering phase + 1-second pause**.
   3. **Tier 3 (Unilateral Swap):** Mastering the ceiling with slow tempo upgrades the exercise to a harder single-limb variation.
             """)
 
@@ -2281,7 +2396,7 @@ def page_learn():
         ("Plan Structure", "Warm-up", "A warm-up raises body temperature and prepares the joints and muscles for the main workout.", "Use light movement and rehearsal sets before demanding lifts."),
         ("Plan Structure", "Finisher", "A finisher is a short final block, often cardio or flexibility work, completed after resistance training.", "Brisk walking or a chest stretch can appear at the end of a session."),
         ("Progression", "Progressive Overload", "Progressive overload is a gradual increase in training challenge as your body adapts.", "In this app your sets stay the same. You add a repetition each week, and when you reach the top of the rep target you add a little weight and start again from the lower reps."),
-        ("Progression", "Fixed-Dumbbell Progression", "When heavier dumbbells are unavailable, you progress by climbing reps (up to 15–20), slowing down the lowering tempo (3-1-1-0), and upgrading to single-limb variations.", "If 7 reps is recommended and you complete 10 reps, log 10 in Actual Reps so your next target rises to 11–12 reps."),
+        ("Progression", "Fixed-Dumbbell Progression", "When heavier dumbbells are unavailable, you progress by climbing reps (up to 15–20), slowing down the lowering tempo (3-1-1-0), and upgrading to single-limb variations.", "If 7 reps is recommended and you complete 10 reps, log 10 in Actual Reps so your next weekly target may rise to 8–9 reps."),
         ("Progression", "Tempo (3-1-1-0)", "Tempo controls repetition speed: 3 seconds lowering the weight, 1 second pause at the bottom stretch, 1 second lifting, and 0 seconds pause at the top.", "Slowing down the lowering phase increases muscle tension without needing heavier dumbbells."),
         ("Progression", "Choosing Your Weight", "Pick a weight you can lift comfortably for every repetition with good form. The last two repetitions should feel hard but still controlled.", "If you cannot finish the reps, go lighter. If all reps feel very easy, rate the workout Too Easy. Type the weight you use in the Weight (kg) column of your plan."),
         ("Progression", "Recovery", "Recovery is the time your body needs to repair and adapt between training sessions.", "Sleep, nutrition, rest days, and manageable training volume all support recovery."),
