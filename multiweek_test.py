@@ -1,5 +1,5 @@
 """
-multiweek_test.py  -  Evaluation Layer A, part 2 (no participants needed)
+multiweek_test.py  -  Evaluation Layer D (no participants needed)
 
 safety_test.py only checks the FIRST plan. This script simulates several weeks of use
 for many random users, using the same functions as the app's feedback page:
@@ -12,8 +12,8 @@ Run:
     python multiweek_test.py --app "fitrecommend (1).py" --n 200 --weeks 6 --seed 7
 
 Rules R1-R8 are the same as in safety_test.py. New rules (checked from week 2):
-    M1  An exercise flagged Too Heavy is not in the next week's main block
-    M2  Main exercises stay the same from week to week, unless flagged, banned or swapped
+    M1  Nonempty next plan; no Too Heavy exercise remains in its main block
+    M2  Nonempty next plan; main exercises stay unless flagged, banned or swapped (tier rebuilds exempt)
     M3  Progression moves the right way (Too Hard = no increase, otherwise reps or weight go up)
     M4  Progression values stay inside their limits
     M5  The app never crashes while the feedback is processed
@@ -115,14 +115,19 @@ def simulate_user(eng, rng, user_id, weeks):
             checks.pop("R6_days", None)
         records.append((stage, checks))
 
-    ss["weekly_plan"] = eng.generate_plan()
-    record("week 1 start", ss["weekly_plan"])
+    try:
+        ss["weekly_plan"] = eng.generate_plan()
+        record("week 1 start", ss["weekly_plan"])
+    except Exception as error:
+        return ui, records, prog_rows, f"initial plan: {type(error).__name__}: {error}"
     if ss["weekly_plan"].empty:
-        return ui, records, prog_rows, "empty plan at start"
+        return ui, records, prog_rows, None  # infeasible, not a runtime crash
 
     crash = None
     for week in range(1, weeks + 1):
         plan = ss["weekly_plan"]
+        if plan.empty:
+            break  # infeasible plan, not a runtime crash; coverage reported separately
         days = list(dict.fromkeys(plan["Day"]))
         prev_main = main_names(plan)
         prog_before = snapshot(ss["progression"])
@@ -152,6 +157,8 @@ def simulate_user(eng, rng, user_id, weeks):
                     kg = None
                     if eng.is_weighted(equipment):
                         kg = float(rng.choice([2.5, 5, 7.5, 10, 12.5, 15, 20, 30]))
+                        if ui["limited_dumbbell_weight"] and eng.is_dumbbell_equipment(equipment):
+                            kg = min(kg, ui["max_dumbbell_kg"])
                         eng.save_weight(name, kg)
                     rec = eng.parse_prescribed_reps(m_row["Reps"])
                     if rec is None:
@@ -162,7 +169,7 @@ def simulate_user(eng, rng, user_id, weeks):
                     limited = bool(profile.get("limited_dumbbell_weight", False))
                     at_cap = (kg is None) or (float(kg) >= float(profile.get("max_dumbbell_kg", 10.0)) - 0.01)
                     is_db = eng.is_dumbbell_equipment(equipment)
-                    if is_db and ((limited and at_cap) or done > rec or name in (prog.get("exercise_states") or {})):
+                    if is_db and limited and at_cap and kg is not None:
                         eng.update_fixed_dumbbell_exercise(prog=prog, exercise_name=name, recommended_reps=rec,
                                                            actual_reps=int(done), day_difficulty=difficulty,
                                                            profile=profile)
@@ -188,6 +195,7 @@ def simulate_user(eng, rng, user_id, weeks):
                     snap_after = snapshot(ss["progression"])
                     new_plan = ss["weekly_plan"]
                     checks = None
+                    swaps_now.update(ss["progression"].get("exercise_swaps") or {})
                     if not new_plan.empty:
                         checks = check_plan(eng, eng._backend_profile(), new_plan)
                         new_main = main_names(new_plan)
@@ -211,18 +219,29 @@ def simulate_user(eng, rng, user_id, weeks):
                         else:
                             checks["M2_plan_stable"] = (True, "tier changed, plan rebuilt")
                     else:
+                        # An empty plan fails availability checks and the substitution/stability
+                        # outcome; do not imply successful adaptation just because no rows exist.
                         checks = {r: (False, "empty plan after finish_week") for r in SINGLE_RULES}
+                        checks["M1_too_heavy_replaced"] = (False, "empty plan after finish_week")
+                        checks["M2_plan_stable"] = (False, "empty plan after finish_week")
                     # M3
                     if ratings_now:
                         sum_b = snap_before["reps_bump"] + snap_before["bodyweight_reps"]
                         sum_a = snap_after["reps_bump"] + snap_after["bodyweight_reps"]
                         if "Too Hard" in ratings_now:
-                            ok = sum_a <= sum_b and snap_after["difficulty_bump"] <= snap_before["difficulty_bump"]
+                            ok = (snap_after["reps_bump"] <= snap_before["reps_bump"]
+                                  and snap_after["bodyweight_reps"] <= snap_before["bodyweight_reps"]
+                                  and snap_after["weight_stage"] == snap_before["weight_stage"]
+                                  and snap_after["difficulty_bump"] <= snap_before["difficulty_bump"])
                             msg = f"Too Hard but reps {sum_b}->{sum_a}, tier {snap_before['difficulty_bump']}->{snap_after['difficulty_bump']}"
                         else:
-                            ok = (snap_after["reps_bump"] != snap_before["reps_bump"]
-                                  or snap_after["weight_stage"] != snap_before["weight_stage"])
-                            msg = f"no progression after {set(ratings_now)}: {snap_before} -> {snap_after}"
+                            rollover = snap_after["weight_stage"] == snap_before["weight_stage"] + 1
+                            ok = (snap_after["bodyweight_reps"] >= snap_before["bodyweight_reps"]
+                                  and snap_after["difficulty_bump"] >= snap_before["difficulty_bump"]
+                                  and ((rollover and snap_after["reps_bump"] == 0)
+                                       or (snap_after["weight_stage"] == snap_before["weight_stage"]
+                                           and snap_after["reps_bump"] > snap_before["reps_bump"])))
+                            msg = f"incorrect progression after {set(ratings_now)}: {snap_before} -> {snap_after}"
                         checks["M3_progression_direction"] = (ok, "" if ok else msg)
                     # M4
                     span = top_weighted - low
@@ -230,7 +249,21 @@ def simulate_user(eng, rng, user_id, weeks):
                     ok4 = (0 <= snap_after["reps_bump"] <= span and 0 <= snap_after["bodyweight_reps"] <= bw_span
                            and 0 <= snap_after["difficulty_bump"] <= eng.MAX_DIFFICULTY_BUMP
                            and snap_after["weight_stage"] >= snap_before["weight_stage"])
-                    checks["M4_progression_limits"] = (ok4, "" if ok4 else f"{snap_after} (span {span}, bw span {bw_span})")
+                    # Check per-exercise override ceilings in addition to global state.
+                    states = ss["progression"].get("exercise_states") or {}
+                    kb = eng.exercise_kb.set_index("exercise_name")
+                    bad_overrides = []
+                    for name, override in states.items():
+                        if name not in kb.index:
+                            bad_overrides.append(name)
+                            continue
+                        ceiling = eng.fixed_db_rep_ceiling(kb.loc[name, "is_compound"])
+                        target = int(override.get("target_reps", 0))
+                        if not low <= target <= ceiling:
+                            bad_overrides.append(f"{name}: {target} outside {low}–{ceiling}")
+                    ok4 = ok4 and not bad_overrides
+                    checks["M4_progression_limits"] = (ok4, "" if ok4 else
+                        f"{snap_after} (span {span}, bw span {bw_span}); overrides: {bad_overrides}")
                     records.append((f"week {week} finished", checks))
                     prog_rows.append({"week": week, **snap_after})
         except Exception as error:                     # M5: any crash is a failure
@@ -247,15 +280,20 @@ def main():
     parser.add_argument("--app", default=default_app(), help="path to the app file (default: found automatically)")
     parser.add_argument("--out", default="results")
     args = parser.parse_args()
+    if args.n < 1 or args.weeks < 1:
+        parser.error("--n and --weeks must be positive")
 
     eng = load_engine(args.app)
     rng = random.Random(args.seed)
     out = Path(args.out)
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
 
     user_rows, failure_rows, prog_all = [], [], []
     for uid in range(1, args.n + 1):
-        ui, records, prog_rows, crash = simulate_user(eng, rng, uid, args.weeks)
+        # One deterministic random stream per user: earlier users' plan sizes no
+        # longer change the profiles sampled for later users.
+        user_rng = random.Random(rng.getrandbits(64))
+        ui, records, prog_rows, crash = simulate_user(eng, user_rng, uid, args.weeks)
         row = {"user_id": uid, "level": ui["level"], "goal": ui["goal"], "location": ui["location"],
                "age": ui["age"], "days": ui["days"], "minutes": ui["duration"],
                "limited_dumbbell": ui["limited_dumbbell_weight"], "plans_checked": len(records),
@@ -282,7 +320,9 @@ def main():
         for rule in ALL_RULES:
             row[f"{rule}_tested"] = tested[rule]
             row[f"{rule}_failed"] = failed[rule]
-        row["all_passed"] = all(passed.values())
+        row["completed_simulation"] = len(prog_rows) == args.weeks
+        row["all_passed"] = (row["completed_simulation"] and all(passed.values()) and
+                             all(tested[r] > 0 for r in ALL_RULES))
         user_rows.append(row)
         for p in prog_rows:
             prog_all.append({"user_id": uid, "level": ui["level"], **p})
@@ -295,7 +335,8 @@ def main():
         "rule": rule, "description": text,
         "checks": int(users[f"{rule}_tested"].sum()),
         "failed": int(users[f"{rule}_failed"].sum()),
-        "pass_rate_%": round(100 * (1 - users[f"{rule}_failed"].sum() / max(1, users[f"{rule}_tested"].sum())), 2),
+        "pass_rate_%": (round(100 * (1 - users[f"{rule}_failed"].sum() / users[f"{rule}_tested"].sum()), 2)
+                        if users[f"{rule}_tested"].sum() else float("nan")),
         "users_with_failure": int((users[f"{rule}_failed"] > 0).sum()),
     } for rule, text in ALL_RULES.items()])
     by_level = (users.groupby("level")["all_passed"].mean() * 100).round(2).rename("users_all_passed_%").to_frame()
@@ -313,6 +354,7 @@ def main():
     print("\nMULTI-WEEK TEST RESULTS")
     print(summary[["rule", "checks", "failed", "pass_rate_%", "users_with_failure"]].to_string(index=False))
     print(f"\nUsers with every rule passed in every week: {int(users['all_passed'].sum())} / {len(users)}")
+    print(f"Users completing all requested transitions: {int(users['completed_simulation'].sum())} / {len(users)}")
     print("\nBy level:\n", by_level.to_string())
     print("\nAverage progression state after each week:\n", prog_summary.to_string())
     print(f"\nFiles saved in {out.resolve()}")
