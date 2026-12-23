@@ -1,24 +1,41 @@
-# Evaluation of FitRecommend (Layer A: automatic tests, no participants)
-
-Tested app: `fitrecommend (1).py` and `exercise_kb_final.csv` (284 exercises), GitHub commit `01c13d0` (29 Nov 2026).
-Random seed: 42 (same seed = same profiles and same results).
-
-## Files
-| File | Purpose |
-| --- | --- |
-| engine_loader.py | Loads the engine from the app file without starting Streamlit |
-| safety_test.py | Test 1: first plan of 1,000 random profiles, 8 rules (R1-R8) |
-| multiweek_test.py | Test 2: 1,000 simulated users x 4 weeks of feedback, R1-R8 plus M1-M5 |
-| results/ | Output tables (CSV) |
-
-## How to run (from this folder)
+FitRecommend — engine and evaluation corrections
+Source: https://github.com/rchrdbas/gym-app, main archive commit `187a346306dc37b51a33da4e8f1faba3ce2bd61e`.
+This is a replacement-file bundle, not a new application. The Streamlit interface, Supabase schema, FITT split, cosine ranking, K-means cluster IDs and 284-row exercise knowledge base are preserved. No GitHub commit, deployment or Supabase write was made. The notebooks and the original dataset do not need replacing. The included CSV is an unchanged convenience copy; no real participant data or secrets are included.
+Install on Windows
+Back up the existing files and extract this ZIP into a new folder.
+Copy the four replacement files `fitrecommend (1).py`, `engine_loader.py`, `safety_test.py`, `multiweek_test.py` into the repository root (next to `exercise_kb_final.csv`). Add `regression_test.py` and optionally this README under a new name.
+If your local application is called `gymapp.py`, use the contents of `fitrecommend (1).py` as that file instead. Specify `--app "gymapp.py"` for the test scripts; do not keep using an older copy.
+From PowerShell in the folder:
+```powershell
+pip install -r requirements.txt
+python regression_test.py
+python safety_test.py --app "fitrecommend (1).py" --n 1000 --seed 42 --out results/safety_final
+python multiweek_test.py --app "fitrecommend (1).py" --n 1000 --weeks 4 --seed 42 --out results/multiweek_final
+streamlit run "fitrecommend (1).py"
 ```
-pip install pandas numpy scikit-learn
-python safety_test.py
-python multiweek_test.py            # about 20 minutes
-```
-The scripts find the app file in the parent folder. Use `--app "path"`, `--n`, `--weeks`, `--seed` to change this.
-Run them again after any change to the engine or to the knowledge base.
-
-## Do not push
-Real participant data, the `data/` export from Supabase, and `.streamlit/secrets.toml`.
+The full multi-week run may take several minutes or longer. Do not close PowerShell during testing. For deployment, upload the corrected application file with its exact existing entrypoint name. Keep the existing private Streamlit secrets configuration; never commit it to GitHub.
+Findings and changes
+The retrieved GitHub version already excluded Too Heavy movements from all selection pools and applied a budget to retained and replaced rows. It was newer than the original 84.84% time / 94.85% substitution results shared in chat.
+Budget-aware retention: reserve the cost of the remaining retained exercises at their starting rep floor. Where possible, reduce the next target instead of dropping an otherwise eligible exercise. Preserve the requested sets, rest, tempo and unilateral time cost. If even the minimum prescriptions do not fit, explicitly shorten the block or omit the infeasible day without violating the rules. The application retains a planning note, including when the plan is stored.
+Substitution: limit cluster candidates to the same muscle group, then try same-target and same-group alternatives. Check all replacements under the available budget. If no eligible replacement fits, report the unmet substitution; do not reintroduce excluded movements.
+Strict difficulty: remove the special exemption that allowed an exercise swap one tier above the already permitted difficulty. Fixed-weight unilateral upgrades must pass the same effective difficulty ceiling.
+Main block: only resistance exercises satisfy the requirement. Cardio/plyometrics are no longer a main-block emergency fallback.
+Fixed-weight progression: record exercise observations during the week, apply at most one update per exercise at week end, and prioritise Too Hard. Require opted-in limited-weight mode and a recorded load at the configured limit. Increase by no more than 1 or 2 reps relative to the prescribed target, not relative to arbitrarily high reported reps. Require confirmation at the prescribed ceiling in two rated weeks before the next stage. The fixed-weight progression mechanism is separate from the global progression cycle; no precise new kilogram value is set.
+Explainability: retain adjusted ranking scores and store raw cosine similarity separately. The display shows feature similarity as a percentage and a separately labelled adjusted score. A score is not a probability of exercise safety.
+Evaluation integrity: independently verify blacklist name/pattern compliance and require a resistance exercise in the main block. Check global progression direction, per-exercise override ceilings, and transition completion. Empty final plans are counted as failures, not successes, including M1/M2. A missing plan is not a runtime crash. Use one deterministic random stream per synthetic user; this maintains the same profile sequence across different engine versions even when plan lengths change.
+Too Heavy flags remain historical and exclude those movements while the flag exists (as in the retrieved version); Joint Pain separately persists the name and applicable joint-action/muscle-group ban. The original data model does not currently provide an individual flag-clear screen. No relaxation of pain exclusions is introduced.
+How to interpret evaluation outputs
+The 1,000-profile initial evaluation tests R1–R8 once per generated plan. Multi-week checks R1–R8 are plan snapshots (initial, after the week, and remaining unrated days after joint-pain rebuilding). R6 is evaluated on full plans only; the other snapshot checks may be evaluated more frequently. With four feedback weeks, each user can execute four transitions and generate five weekly plans (initial + four subsequent plans). M1/M2 are transition-level checks, not the fraction of individual exercises replaced. M1 tests absence of Too Heavy movements from a nonempty next main block, not biomechanical replacement quality. M2 checks retention unless flagged, banned, swapped or a difficulty-tier rebuild occurs. M3 checks direction and M4 bounds; the regression test checks additional targeted edge cases. M5 measures engine exceptions only.
+In the revised multi-week evaluator, each user randomly receives one of four rating probability styles (Too Easy/Perfect/Too Hard): 60/30/10%, 10/80/10%, 10/30/60%, or equal thirds. Exercise flags are simulated independently (Too Heavy 8%, Exhausting 6%, Joint Pain 3% per listed exercise per session). These are author-defined stress-test settings, not observed participant feedback. With a fixed random seed the results can be reproduced in the same software environment. The user-specific RNG changes the sampling sequence from the old evaluator.
+Report consistency
+The final CSV has 284 exercises: 240 resistance, 20 mobility, 8 flexibility, 8 cardio, and 8 plyometrics. All resistance exercises have a MegaGym rating; 28 non-resistance rows are unrated. Use a rated resistance exercise in the scoring example, or explicitly label an unrated resistance example as hypothetical. The ranking bonus is applied at the currently effective difficulty tier (including an unlocked tier), not only when a higher tier is unlocked. A raw similarity score and an adjusted score are different. Update Chapter 3 to mention time-aware repetition fitting, the strict tier rule, the fixed-weight weekly update and the revised evaluation protocol if adopting this version.
+No clinical validation, real-participant relevance labelling, SUS survey, live Supabase connection, or hosted Streamlit performance testing was carried out. These tests establish behaviour according to the implemented constraints, not clinical safety or physical training efficacy. The public repository does not contain the described 18-item relevance questionnaire or SUS evaluation module; those results require authentic participant data and a separately implemented or external collection method.
+Verification performed
+1,000 initial synthetic profiles (seed 42): 1,000/1,000 passed R1–R8; 8,000/8,000 checks passed.
+100 multi-week synthetic profiles (seed 42, four feedback transitions), evaluated using the revised evaluator on both the retrieved original and corrected engine. The same 100 initial profiles were verified across both runs, but exercise-dependent events can differ because generated plans differ.
+Original: 84/100 users passed every rule; M2 stability 382/400 (95.50%).
+Corrected: 98/100 users passed every rule; M2 stability 398/400 (99.50%); M1 399/400 (99.75%); R7 910/911 (99.89%); M3/M4 400/400; M5 100/100. One empty final plan was conservatively counted as failed across R1–R8, M1 and M2, not an observed equipment, age, exclusion or duration violation. Another user lost a retained exercise. All 100 executed four transitions.
+Seven focused regression tests passed. Python compile checks passed.
+The full 1,000-user multi-week run must still be executed before reporting it as the final thesis experiment. Do not publish 98% as a 1,000-user result. The included comparison is a pilot experiment using the revised testing protocol, not a direct comparison with the earlier 1,000-user console output.
+The included scripts also have subsequent non-behavioural UI wording, path selection and initial-error reporting refinements. The recorded runs used the same algorithm and evaluated paths; the regression tests were re-executed after these edits.
+Evidence in `verification/`: run logs, synthetic CSV summaries and failure details, profile-level records, and hashes of the packaged files. User-level comparison CSV records both before and after on the same sampled profile set.
