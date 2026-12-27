@@ -295,7 +295,7 @@ _defaults = {
     "actual_reps": {},                  # {exercise_name: int_reps} counted completed reps (days with feedback submitted)
     "rep_drafts": {},                   # {day: {exercise_name: int_reps}} typed but NOT counted until feedback is submitted
     "week_number": 1,
-    "week_feedback": {},                # {day: "Too Easy"/"Perfect"/"Too Hard"} for this week
+    "week_feedback": {},                # {day: "Too Easy"/"Perfect"/"Moderate"/"Too Hard"} for this week
     "session_log": [],                  # one entry per rated session
     "blacklisted_exercises": set(),     # names removed forever after "Joint Pain"
     "blacklisted_patterns": set(),      # (joint_action, muscle_group) pairs removed forever
@@ -325,6 +325,29 @@ else:
 def navigate_to(page_name):
     """Switch page by changing the remembered page name (call full_rerun() after)."""
     st.session_state.page = page_name
+
+
+def ordered_workout_days(plan):
+    """Scheduled workout days in weekday order, not calendar dates."""
+    if plan.empty or "Day" not in plan.columns:
+        return []
+    available = set(plan["Day"])
+    return [day for day in WEEKDAYS if day in available]
+
+
+def next_workout_day(plan, feedback):
+    """Return the first scheduled session that has not been completed."""
+    return next((day for day in ordered_workout_days(plan) if day not in feedback), None)
+
+
+def friendly_adaptation_entry(entry):
+    """Make older saved rep progression messages easy to read without changing saved data."""
+    pattern = r"(Perfect|Too Easy)\s*(?:->|→)\s*\+(\d+)\s+reps? per set, same weight\."
+    def rewrite(match):
+        label, n = match.group(1), int(match.group(2))
+        return (f"{label}. Next week, do {n} more rep{'s' if n != 1 else ''} per set where possible. "
+                "Keep the same weight.")
+    return re.sub(pattern, rewrite, str(entry))
 
 
 def show_flash():
@@ -1172,7 +1195,7 @@ def update_fixed_dumbbell_exercise(prog, exercise_name, recommended_reps, actual
         "recommended": int(recommended_reps), "actual": int(actual_reps),
         "rating": day_difficulty,
     })
-    return f"{exercise_name}: feedback recorded for the next weekly progression update."
+    return f"{exercise_name}: Reps saved. Your target will be reviewed at the end of the week."
 
 
 def commit_fixed_dumbbell_feedback(prog, ratings, profile):
@@ -1196,6 +1219,7 @@ def commit_fixed_dumbbell_feedback(prog, ratings, profile):
         actual = min(o["actual"] for o in observations)
         exercise_ratings = [o["rating"] for o in observations]
         rating = ("Too Hard" if "Too Hard" in ratings or "Too Hard" in exercise_ratings
+                  else "Moderate" if "Moderate" in ratings or "Moderate" in exercise_ratings
                   else "Too Easy" if all(r == "Too Easy" for r in exercise_ratings) else "Perfect")
         messages.append(_apply_fixed_dumbbell_feedback(prog, name, rec, actual, rating, profile))
     return messages
@@ -1241,13 +1265,20 @@ def _apply_fixed_dumbbell_feedback(prog, exercise_name, recommended_reps, actual
             state["tempo_active"] = False
             state["tier"] = 1
             state["target_reps"] = recommended_reps
-            msg = (f"{exercise_name}: Removed 3-1-1-0 slow tempo and kept target at {recommended_reps} reps "
-                   "to protect form and recovery.")
+            msg = f"{exercise_name}: Return to normal-speed reps. Keep the target at {recommended_reps}."
         else:
             new_reps = max(start_reps, min(recommended_reps, actual_reps) - 1)
             state["target_reps"] = new_reps
             state["tier"] = 1
-            msg = f"{exercise_name}: Adjusted target to {new_reps} reps after completing {actual_reps}/{recommended_reps} reps."
+            msg = f"{exercise_name}: Next week, aim for {new_reps} reps per set."
+        state["note"] = msg
+        return msg
+
+    # Moderate means hold the previous exercise target, tempo and difficulty.
+    # Safety regression above still takes priority if the completed reps are too low.
+    if day_difficulty == "Moderate":
+        state["ceiling_hits"] = 0
+        msg = f"{exercise_name}: Keep your current rep goal and rep speed next week."
         state["note"] = msg
         return msg
 
@@ -1269,8 +1300,7 @@ def _apply_fixed_dumbbell_feedback(prog, exercise_name, recommended_reps, actual
                     "note": f"Upgraded from {exercise_name} after mastering {ceiling} slow-tempo reps.",
                 }
                 del states[exercise_name]
-                msg = (f"{exercise_name}: Mastered {ceiling} slow-tempo reps with fixed dumbbell weight -> "
-                       f"upgraded to **{new_name}** ({start_reps} reps) to increase unilateral load!")
+                msg = f"{exercise_name}: Next week, try {new_name} for {start_reps} reps per set."
                 return msg
 
         # Tier 2: Reached ceiling WITHOUT tempo -> Activate 3-1-1-0 tempo and reset reps to start_reps (e.g., 7)
@@ -1279,14 +1309,12 @@ def _apply_fixed_dumbbell_feedback(prog, exercise_name, recommended_reps, actual
             state["tier"] = 2
             state["ceiling_hits"] = 0
             state["target_reps"] = start_reps
-            msg = (f"{exercise_name}: Hit {ceiling}-rep ceiling for {FIXED_DB_CEILING_CONFIRM} weeks -> "
-                   f"activated **3-1-1-0 slow tempo** (3s lowering + 1s pause) and reset target to {start_reps} reps.")
+            msg = f"{exercise_name}: Next week, do {start_reps} slower reps per set (3 seconds down, 1 second pause, 1 second up)."
             state["note"] = msg
             return msg
 
         state["target_reps"] = ceiling
-        msg = (f"{exercise_name}: Hit {actual_reps}/{ceiling} ceiling reps ({ceiling_hits}/{FIXED_DB_CEILING_CONFIRM} confirmation). "
-               f"Hold {ceiling} reps one more week before advancing tier.")
+        msg = f"{exercise_name}: Keep doing {ceiling} reps per set until the app finds a suitable next step."
         state["note"] = msg
         return msg
 
@@ -1297,8 +1325,7 @@ def _apply_fixed_dumbbell_feedback(prog, exercise_name, recommended_reps, actual
         new_reps = min(recommended_reps + step, ceiling)
         state["target_reps"] = new_reps
         state["tier"] = 2 if tempo_active else 1
-        msg = (f"{exercise_name}: Recommended {recommended_reps} reps, you did {actual_reps} reps with fixed dumbbell weight -> "
-               f"next target set to **{new_reps} reps** (climbing toward {ceiling}-rep ceiling).")
+        msg = f"{exercise_name}: Great work. Next week, aim for {new_reps} reps per set with the same weight."
         state["note"] = msg
         return msg
 
@@ -1309,14 +1336,14 @@ def _apply_fixed_dumbbell_feedback(prog, exercise_name, recommended_reps, actual
         new_reps = min(recommended_reps + step, ceiling)
         state["target_reps"] = new_reps
         state["tier"] = 2 if tempo_active else 1
-        msg = f"{exercise_name}: Completed {actual_reps}/{recommended_reps} reps cleanly -> next target **{new_reps} reps**."
+        msg = f"{exercise_name}: Next week, aim for {new_reps} reps per set with the same weight."
         state["note"] = msg
         return msg
 
     # 5. Slightly below target (e.g., target 11, completed 10) -> Hold steady to consolidate
     state["ceiling_hits"] = 0
     state["target_reps"] = recommended_reps
-    msg = f"{exercise_name}: Completed {actual_reps}/{recommended_reps} reps -> holding **{recommended_reps} reps** to consolidate."
+    msg = f"{exercise_name}: Keep your target at {recommended_reps} reps per set next week."
     state["note"] = msg
     return msg
 
@@ -1326,26 +1353,27 @@ def apply_progress(prog, step, label, rep_span, bodyweight_span, can_unlock=True
     if prog["reps_bump"] >= rep_span:
         prog["reps_bump"] = 0
         prog["weight_stage"] += 1
-        message = (f"{label} -> you reached the top of the rep target. Add a little weight "
-                   "(the next size up) and start again from the lower reps.")
+        message = (f"{label}. You reached your rep goal. Next week, try a slightly heavier weight "
+                   "if you can lift it safely, and start with fewer reps.")
         if can_unlock and prog["difficulty_bump"] < MAX_DIFFICULTY_BUMP:
             prog["difficulty_bump"] += 1
-            message += " Harder exercises are now unlocked."
+            message += " Harder exercises may now be added to your plan."
         return message, True
     added = min(step, rep_span - prog["reps_bump"])
     prog["reps_bump"] += added
-    return f"{label} -> +{added} rep{'s' if added > 1 else ''} per set, same weight.", False
+    return (f"{label}. Next week, do {added} more rep{'s' if added != 1 else ''} per set "
+            "where possible. Keep the same weight."), False
 
 
 def apply_too_hard(prog):
     if prog["reps_bump"] > 0 or prog["bodyweight_reps"] > 0:
         prog["reps_bump"] = max(0, prog["reps_bump"] - 1)
         prog["bodyweight_reps"] = max(0, prog["bodyweight_reps"] - 1)
-        return "Too Hard -> 1 rep less per set."
+        return "Too Hard. Do 1 fewer rep per set next week, if possible."
     if prog["difficulty_bump"] > 0:
         prog["difficulty_bump"] -= 1
-        return "Too Hard -> went back to your original exercise difficulty."
-    return "Too Hard -> you are at the starting reps; use a lighter weight this week."
+        return "Too Hard. Next week, return to your original exercise level."
+    return "Too Hard. Keep your starting reps and use a lighter weight next week."
 
 
 def evaluate_week(prog, ratings, rep_span, bodyweight_span, can_unlock=True):
@@ -1353,6 +1381,8 @@ def evaluate_week(prog, ratings, rep_span, bodyweight_span, can_unlock=True):
         return ["No sessions were rated this week, so nothing changed."], False
     if "Too Hard" in ratings:
         return [apply_too_hard(prog)], False
+    if "Moderate" in ratings:
+        return ["Moderate. Keep your rep goals and weights the same next week."], False
     if "Too Easy" in ratings:
         message, weight_up = apply_progress(prog, EASY_REP_STEP, "Too Easy", rep_span, bodyweight_span, can_unlock)
     else:
@@ -1378,9 +1408,8 @@ def finish_week():
     if weight_up and not profile.get("limited_dumbbell_weight"):
         prog["weight_up_week"] = week + 1
     if profile.get("limited_dumbbell_weight") and weight_up:
-        messages[0] = ("Completed the standard repetition cycle. For fixed-weight exercises, "
-                       "use the separate recorded fixed-weight progression targets; "
-                       "no increase beyond your available load is required.")
+        messages[0] = ("You reached your rep goal. Follow your fixed-dumbbell targets next week. "
+                       "You do not need heavier dumbbells.")
     for message in messages:
         prog["history"].append(f"Week {week}: {message}")
     st.session_state.week_number += 1
@@ -1650,8 +1679,9 @@ def page_home():
 
     # Quick Live Status Snapshot if user already has a plan
     if not st.session_state.weekly_plan.empty:
-        n_rated = len(st.session_state.week_feedback)
-        n_total = st.session_state.weekly_plan["Day"].nunique()
+        scheduled = ordered_workout_days(st.session_state.weekly_plan)
+        n_rated = sum(day in st.session_state.week_feedback for day in scheduled)
+        n_total = len(scheduled)
         with st.container(border=True):
             c1, c2, c3 = st.columns(3)
             c1.metric("Current Week", f"Week {st.session_state.week_number}")
@@ -1660,6 +1690,9 @@ def page_home():
 
     # Primary Navigation Actions (Full width on mobile for easy thumb reach)
     if not st.session_state.weekly_plan.empty:
+        upcoming = next_workout_day(st.session_state.weekly_plan, st.session_state.week_feedback)
+        if upcoming:
+            st.caption(f"Next workout: {upcoming}")
         if st.button("📋 View Current Workout Plan", type="primary", use_container_width=True):
             navigate_to('plan')
             full_rerun()
@@ -1997,10 +2030,12 @@ def page_plan():
         return
 
     session_minutes = int(p.get("duration", 60))
-    days_list = list(plan_df['Day'].unique())
+    days_list = ordered_workout_days(plan_df)
     if len(days_list) < int(p.get("days", len(days_list))):
         st.warning("Fewer training days could be generated than requested. No excluded exercise was reintroduced. Review your equipment or schedule.")
-    n_rated, n_days = len(st.session_state.week_feedback), len(days_list)
+    n_rated = sum(day in st.session_state.week_feedback for day in days_list)
+    n_days = len(days_list)
+    current_day = next_workout_day(plan_df, st.session_state.week_feedback)
 
     # Visual Weekly Completion Bar
     with st.container(border=True):
@@ -2015,12 +2050,26 @@ def page_plan():
                 navigate_to('progress')
                 full_rerun()
 
-    # Mobile-friendly day navigation via tabs (prevents endless scrolling on phones)
-    tab_labels = [f"{'✅ ' if d in st.session_state.week_feedback else ''}{d[:3]}" for d in days_list]
-    tabs = st.tabs(tab_labels)
-    for day, tab in zip(days_list, tabs):
-        with tab:
-            render_day_fragment(day, plan_df[plan_df['Day'] == day], session_minutes)
+    # Show only the first unfinished scheduled workout.
+    if current_day is None:
+        st.success("All scheduled workouts are complete.")
+        if st.button("Start Next Week", type="primary", use_container_width=True):
+            week = st.session_state.week_number
+            messages = finish_week()
+            st.session_state.flash = ("success", f"Week {week} complete. " + " ".join(messages))
+            navigate_to('plan')
+            full_rerun()
+        return
+
+    st.caption(f"Workout {days_list.index(current_day) + 1} of {n_days} · Week {st.session_state.week_number}")
+    render_day_fragment(current_day, plan_df[plan_df['Day'] == current_day], session_minutes)
+
+    with st.expander("Weekly schedule"):
+        for day in days_list:
+            status = ("Completed" if day in st.session_state.week_feedback
+                      else "Next workout" if day == current_day else "Upcoming")
+            focus = plan_df.loc[plan_df["Day"] == day, "Focus"].iloc[0]
+            st.write(f"**{day}:** {focus} — {status}")
 
 
 PHOTO_FRAME_CSS = """
@@ -2113,9 +2162,9 @@ def page_exercise_detail():
             reasons += f"\n        ✓ Highly rated by users ({float(kb_row['rating']):.1f} / 10 on megaGym)"
         st.success(reasons)
         if "Similarity" in ex and pd.notna(ex["Similarity"]):
-            st.caption(f"Profile feature similarity: {float(ex['Similarity'])*100:.1f}% (cosine similarity, not a safety probability)")
+            st.caption(f"Profile match: {float(ex['Similarity'])*100:.1f}% — how closely it matches your profile, not how safe it is.")
         if "Score" in ex and str(ex["Score"]) not in ("", "nan"):
-            st.caption(f"Adjusted ranking score: {float(ex['Score']):.2f} (includes bonuses and feedback penalties)")
+            st.caption(f"Ranking score: {float(ex['Score']):.2f} — helps the app choose which exercises to recommend. Higher scores rank higher.")
 
 
 def page_feedback():
@@ -2133,15 +2182,27 @@ def page_feedback():
     st.write(f"Log your session for **{day}** to adapt your upcoming workouts.")
 
     with st.container(border=True):
-        diff_options = ["Too Easy", "Perfect", "Too Hard"]
+        diff_options = ["Too Easy", "Perfect", "Moderate", "Too Hard"]
         difficulty = st.pills(
             "How difficult was today's workout?",
             options=diff_options,
-            default="Perfect",
+            default=None,
             selection_mode="single",
-        ) or "Perfect"
+            key=f"feedback_difficulty_{st.session_state.week_number}_{day}",
+        )
+        difficulty_help = {
+            "Too Easy": "Ready to add up to 2 reps per set next week.",
+            "Perfect": "Ready to add up to 1 rep per set next week.",
+            "Moderate": "Keep my reps the same next week.",
+            "Too Hard": "Make next week's workout easier.",
+        }
+        if difficulty in diff_options:
+            st.caption(difficulty_help[difficulty] + " Your full week's feedback decides the change.")
+        else:
+            st.caption("Please tap one difficulty option before submitting.")
 
-        rating = st.slider("Overall Session Rating (1 = Poor, 5 = Excellent)", 1, 5, 4)
+        rating = st.slider("Overall Session Rating (1 = Poor, 5 = Excellent)", 1, 5, 4,
+                           help="This rates your experience. It does not change your reps or weights.")
 
     # Allow logging / confirming Actual Reps right here for dumbbell / main resistance exercises
     main_today = plan_df[(plan_df["Day"] == day) & (plan_df["Section"] == "Main")].reset_index(drop=True)
@@ -2172,7 +2233,12 @@ def page_feedback():
         joint_pain = st.multiselect(f"🩹 {TAG_JOINT_PAIN} (excluded from future plans; alternatives when available)", exercises_today)
         notes = st.text_area("Session Notes (optional)", placeholder="How did your energy or form feel today?")
 
-    if st.button("Submit Feedback ✅", type="primary", use_container_width=True):
+    if st.button("Submit Feedback ✅", type="primary", use_container_width=True,
+                 disabled=difficulty not in diff_options):
+        # A missing selection must never silently become a feedback rating.
+        if difficulty not in diff_options:
+            st.warning("Please select how difficult your workout was.")
+            return
         week = st.session_state.week_number
         first_time = day not in st.session_state.week_feedback
         st.session_state.week_feedback[day] = difficulty
@@ -2238,8 +2304,7 @@ def page_feedback():
             notes_out.extend(messages)
 
         remaining_plan = st.session_state.weekly_plan
-        n_remaining_days = remaining_plan["Day"].nunique() if not remaining_plan.empty else 0
-        if len(st.session_state.week_feedback) >= n_remaining_days:
+        if next_workout_day(remaining_plan, st.session_state.week_feedback) is None:
             messages = finish_week()
             notes_out.append(f"Week {week} complete. " + " ".join(messages) + f" Week {week + 1}'s plan is ready.")
 
@@ -2255,6 +2320,10 @@ def page_progress():
 
     st.title("My Progress")
     show_flash()
+    upcoming = next_workout_day(st.session_state.weekly_plan, st.session_state.week_feedback)
+    if upcoming and st.button(f"View Next Workout · {upcoming}", type="primary", use_container_width=True):
+        navigate_to('plan')
+        full_rerun()
 
     with st.container(border=True):
         col1, col2 = st.columns(2)
@@ -2322,9 +2391,10 @@ def page_progress():
             st.markdown(f"""
 **1. When you can use heavier weights**
 
-- **Perfect:** Add up to {PERFECT_REP_STEP} rep per set next week.
-- **Too Easy:** Add up to {EASY_REP_STEP} reps per set, if no session was Too Hard.
-- **Too Hard:** Reduce reps or make the workout easier. This takes priority.
+- **Perfect:** Add up to {PERFECT_REP_STEP} rep per set next week when all rated sessions were Perfect.
+- **Too Easy:** Add up to {EASY_REP_STEP} reps per set, unless a session was Moderate or Too Hard.
+- **Moderate:** Keep reps the same, even if other workouts felt easy.
+- **Too Hard:** Reduce reps or make the workout easier. This takes priority over all other ratings.
 - Once you reach {top_weighted} reps, a positive weekly update can suggest a heavier weight and restart at {low} reps.
 - No ratings? Your targets stay the same.
 
@@ -2336,7 +2406,7 @@ Turn on fixed-dumbbell mode in your profile. Log your weight and completed reps.
 2. **Move slowly:** Confirm that rep limit in {FIXED_DB_CEILING_CONFIRM} weekly reviews. Start again at lower reps, taking 3 seconds to lower, 1 second to pause and 1 second to lift.
 3. **Train one side at a time:** Reach the limit again for {FIXED_DB_CEILING_CONFIRM} rated weeks with slow reps. The app looks for a suitable harder single-arm or single-leg exercise. If none is available, keep your current exercise.
 
-If the workout is too hard, the app can reduce the target or remove slow reps. You do not need to buy heavier dumbbells.
+Moderate keeps your rep goal and speed the same. If a workout is too hard or you cannot complete enough reps, the app can reduce the target or remove slow reps. You do not need to buy heavier dumbbells.
             """)
 
     with st.container(border=True):
@@ -2391,10 +2461,10 @@ If the workout is too hard, the app can reduce the target or remove slow reps. Y
                            "Log weights across 2+ weeks to view the trend chart.")
 
     with st.container(border=True):
-        st.subheader("Weekly Adaptation Log")
+        st.subheader("Weekly Progress History")
         if prog["history"]:
             for entry in reversed(prog["history"]):
-                st.markdown(f"* {entry}")
+                st.markdown(f"* {friendly_adaptation_entry(entry)}")
         else:
             st.write("Complete a week of workouts to see how your plan adapts.")
 
