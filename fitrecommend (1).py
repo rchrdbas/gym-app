@@ -257,6 +257,32 @@ def apply_bright_mobile_theme():
         h2 { font-size: 1.38rem !important; }
         h3 { font-size: 1.18rem !important; }
     }
+    /* Workout exercise cards only: stronger separation and readable titles. */
+    [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] [class*="st-key-exercise_card_"][class*="_open_"]),
+    [data-testid="stVerticalBlockBorderWrapper"]:has(> [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] [class*="st-key-exercise_card_"][class*="_open_"]),
+    [class*="st-key-exercise_panel_"] {
+        border: 2px solid #059669 !important;
+        border-left: 5px solid #059669 !important;
+        border-radius: 16px !important;
+        background: #FFFFFF !important;
+        padding: 0.85rem !important;
+        margin-bottom: 0.75rem !important;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.09) !important;
+    }
+    [class*="st-key-exercise_card_"][class*="_open_"] button,
+    [class*="st-key-exercise_card_"][class*="_open_"] button p {
+        font-size: 1.25rem !important;
+        font-weight: 800 !important;
+        line-height: 1.35 !important;
+        text-align: left !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+    }
+    [class*="st-key-exercise_card_"][class*="_open_"] button {
+        justify-content: flex-start !important;
+        background: #ECFDF5 !important;
+        min-height: 60px !important;
+    }
     </style>
     """
     st.markdown(custom_css, unsafe_allow_html=True)
@@ -1944,7 +1970,7 @@ def render_day_fragment(day, day_data, session_minutes):
             main = row["Section"] == "Main"
             target = parse_prescribed_reps(row["Reps"]) if main else None
             weighted = main and is_weighted(row["Equipment"])
-            with st.container(border=True):
+            with st.container(border=True, key=f"exercise_panel_{prefix}_{i}"):
                 opened = st.session_state["_card_open"] == i
                 mark = "✓" if i in done else "○"
                 arrow = "▴" if opened else "▾"
