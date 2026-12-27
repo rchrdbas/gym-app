@@ -257,6 +257,24 @@ def apply_bright_mobile_theme():
         h2 { font-size: 1.38rem !important; }
         h3 { font-size: 1.18rem !important; }
     }
+    /* Compact rep inputs only; retain native weight controls elsewhere. */
+    [class*="st-key-compact_reps_"] [data-testid="stNumberInput"] button {
+        display: none !important;
+    }
+    [class*="st-key-compact_reps_"] [data-testid="stHorizontalBlock"] {
+        flex-wrap: nowrap !important;
+        gap: 0.35rem !important;
+    }
+    [class*="st-key-compact_reps_"] [data-testid="stColumn"] {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        width: 0 !important;
+    }
+    [class*="st-key-compact_reps_"] input {
+        text-align: center !important;
+        padding-left: 0.25rem !important;
+        padding-right: 0.25rem !important;
+    }
     /* Workout exercise cards only: stronger separation and readable titles. */
     [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] [class*="st-key-exercise_card_"][class*="_open_"]),
     [data-testid="stVerticalBlockBorderWrapper"]:has(> [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] [class*="st-key-exercise_card_"][class*="_open_"]),
@@ -2000,19 +2018,22 @@ def render_day_fragment(day, day_data, session_minutes):
                     st.caption(f"{row['Target']} · {row['Equipment']}")
                     show_workout_card_photos(name)
                     if target is not None:
-                        st.markdown("**Actual reps for each set**")
-                        for set_index in range(int(row["Sets"])):
-                            set_key = f"{prefix}_reps_{i}_{set_index}"
-                            if set_key not in st.session_state:
-                                st.session_state[set_key] = r_drafts[name][set_index]
-                            def save_set(key=set_key, exercise=name, index=set_index):
-                                r_drafts[exercise][index] = st.session_state[key]
-                            value = st.number_input(f"Set {set_index + 1} · Reps", min_value=0,
-                                                    max_value=99, step=1, format="%d", value=None,
-                                                    key=set_key, on_change=save_set, disabled=rated,
-                                                    placeholder="Enter reps")
-                            if not rated:
-                                r_drafts[name][set_index] = value
+                        st.markdown("**Set ~ Reps**")
+                        with st.container(key=f"compact_reps_{prefix}_{i}"):
+                            rep_columns = st.columns(int(row["Sets"]), gap="small")
+                            for set_index, rep_column in enumerate(rep_columns):
+                                set_key = f"{prefix}_reps_{i}_{set_index}"
+                                if set_key not in st.session_state:
+                                    st.session_state[set_key] = r_drafts[name][set_index]
+                                def save_set(key=set_key, exercise=name, index=set_index):
+                                    r_drafts[exercise][index] = st.session_state[key]
+                                with rep_column:
+                                    value = st.number_input(f"Set {set_index + 1} reps", min_value=0,
+                                                            max_value=99, step=1, format="%d", value=None,
+                                                            key=set_key, on_change=save_set, disabled=rated,
+                                                            label_visibility="collapsed", placeholder="—")
+                                if not rated:
+                                    r_drafts[name][set_index] = value
                     if weighted:
                         previous = st.session_state.weights.get(name)
                         if previous is not None:
@@ -2020,7 +2041,7 @@ def render_day_fragment(day, day_data, session_minutes):
                         number_control("Weight (kg)", f"{prefix}_kg_{i}", w_drafts,
                                        name, 0.5, 0.01, 999.99, "%.2f")
                     if target is not None or weighted:
-                        st.caption("Use + / − or type a number. Clear the field to skip logging it.")
+                        st.caption("Type your reps or weight. Clear a field to skip logging it.")
                     if st.button("View Exercise Guide", key=f"{prefix}_guide_{i}", use_container_width=True):
                         st.session_state.selected_exercise = row
                         navigate_to('exercise_detail')
