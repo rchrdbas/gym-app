@@ -1753,7 +1753,7 @@ def page_profile():
             limited_db = st.checkbox(
                 "🏋️ Limited / fixed dumbbell weight (cannot easily buy heavier weights)",
                 value=limited_db,
-                help="Enable this if you train with a fixed pair of dumbbells. When you can do more reps than recommended (e.g., 10 instead of 7), the app scales reps up to 15–20, then adds 3-1-1-0 slow tempo, then upgrades to unilateral exercises.",
+                help="Turn this on if you cannot use heavier dumbbells. At your maximum weight, the app uses your weekly feedback to add reps, then slow down the reps, and look for harder one-side-at-a-time exercises.",
             )
             if limited_db:
                 max_db_kg = st.number_input(
@@ -1764,8 +1764,8 @@ def page_profile():
                     step=0.5,
                 )
                 st.caption(
-                    "Fixed-weight progression: (1) Climb reps from your baseline up to 15–20 reps "
-                    "→ (2) Activate 3-1-1-0 slow eccentric tempo → (3) Upgrade to unilateral single-limb variations."
+                    "At your heaviest weight: add reps (up to 15–20), then do slower reps, "
+                    "then try a harder exercise using one arm or leg at a time if available."
                 )
 
     # Step 3: Schedule & Session Length
@@ -1974,10 +1974,9 @@ def page_plan():
 
     if p.get("limited_dumbbell_weight"):
         st.info(
-            f"🏋️ **Fixed-Dumbbell Mode Active (Max {float(p.get('max_dumbbell_kg', 10.0)):g} kg):** "
-            "If you do more reps than recommended (e.g., **10 reps** instead of **7**), enter your count in "
-            "**Actual Reps** and the engine will climb your rep target (up to 15–20), then add **3-1-1-0 slow tempo**, "
-            "and finally upgrade to unilateral variations."
+            f"🏋️ **Fixed-dumbbell mode is on (max {float(p.get('max_dumbbell_kg', 10.0)):g} kg).** "
+            "Log your weight and actual reps. At your heaviest weight, the app can add reps after the week ends, "
+            "then introduce slower reps and, if available, harder one-arm or one-leg exercises."
         )
     elif prog["weight_up_week"] == st.session_state.week_number:
         st.success("🏋️ **Time to level up your weight!** You hit the top of your rep range last week. "
@@ -2151,7 +2150,7 @@ def page_feedback():
     if not main_today.empty:
         with st.container(border=True):
             st.subheader("Completed Reps Log (Optional — For Fixed Dumbbell Weights)")
-            st.caption("If you completed more reps than prescribed (e.g., 10 reps instead of 7), adjust the number below so next week's target climbs automatically.")
+            st.caption("Enter the reps you actually completed. In fixed-dumbbell mode, the app uses your reps, logged maximum weight and weekly feedback to adjust your next target.")
             for _, r_row in main_today.iterrows():
                 ex_n = r_row["Exercise"]
                 rec_n = parse_prescribed_reps(r_row["Reps"]) or 8
@@ -2257,15 +2256,10 @@ def page_progress():
     st.title("My Progress")
     show_flash()
 
-    scale = {"Too Easy": 1, "Perfect": 3, "Too Hard": 5}
-    log = st.session_state.session_log
-    average = f"{np.mean([scale[e['difficulty']] for e in log]):.1f} / 5" if log else "—"
-
     with st.container(border=True):
-        col1, col2, col3 = st.columns(3)
-        col1.metric("Completed", st.session_state.completed_workouts)
-        col2.metric("Avg Effort", average)
-        col3.metric("Current Week", st.session_state.week_number)
+        col1, col2 = st.columns(2)
+        col1.metric("Workouts Completed", st.session_state.completed_workouts)
+        col2.metric("Current Week", st.session_state.week_number)
 
     prog = st.session_state.progression
     profile = st.session_state.profile
@@ -2275,41 +2269,74 @@ def page_progress():
     low, top_weighted, top_bodyweight = rep_limits(user_goal, level_rank)
     reps_now = min(low + prog["reps_bump"], top_weighted)
     bodyweight_now = min(low + prog["bodyweight_reps"], top_bodyweight)
+    fixed_mode = bool(profile.get("limited_dumbbell_weight"))
+    max_dumbbell = float(profile.get("max_dumbbell_kg", 10.0))
+    mode_text = (
+        f"On — max {max_dumbbell:g} kg" if fixed_mode
+        else "Off — enable in your profile if needed"
+    )
+    allowed_rank = min(3, level_rank + prog["difficulty_bump"])
+    allowed_level = {1: "Beginner", 2: "Intermediate", 3: "Advanced"}[allowed_rank]
+    if level_rank >= 3:
+        harder_text = "Already at the highest level"
+    elif prog["difficulty_bump"]:
+        harder_text = f"Unlocked — up to {allowed_level}"
+    else:
+        harder_text = f"Not yet unlocked — up to {allowed_level}"
 
     with st.container(border=True):
-        st.subheader("Double & Fixed-Dumbbell Progression Status")
-        st.caption("Sets stay fixed. Add reps each week until reaching the top target, then increase weight—or use tempo & unilateral variations when dumbbell weight is limited.")
+        st.subheader("Workout Progression")
+        st.caption("Your targets change based on your weekly feedback.")
         st.markdown(f"""
-- **Fixed Sets:** {sets} per exercise
-- **Standard Weighted Exercises:** **{reps_now} reps/set** (range {low}–{top_weighted})
-- **Bodyweight Exercises:** **{bodyweight_now} reps/set** (range {low}–{top_bodyweight})
-- **Fixed-Dumbbell Mode:** {"Active ✅ (Max " + f"{float(profile.get('max_dumbbell_kg', 10.0)):g} kg)" if profile.get("limited_dumbbell_weight") else "Auto (triggers whenever you beat target reps on dumbbells)"}
-- **Weight Increases Triggered:** {prog['weight_stage']}
-- **Next-Tier Exercises:** {"Unlocked ✅" if prog['difficulty_bump'] else "Locked (unlocks on first weight increase)"}
+- **Usual sets:** {sets} per exercise
+- **Weighted exercises:** {reps_now} reps per set (goal: {low}–{top_weighted})
+- **Bodyweight exercises:** {bodyweight_now} reps per set (goal: {low}–{top_bodyweight})
+- **Fixed-dumbbell mode:** {mode_text}
+- **Rep cycles completed:** {prog['weight_stage']}
+- **Harder exercises:** {harder_text}
         """)
+        st.caption(
+            "A completed rep cycle means you finished a standard rep range, "
+            "not that you lifted a heavier weight. Your session may use fewer reps or sets to fit your time."
+        )
 
         ex_states = prog.get("exercise_states") or {}
-        if ex_states:
-            st.markdown("**Active Fixed-Dumbbell Exercise Targets:**")
+        if fixed_mode and ex_states:
+            st.markdown("**Your fixed-dumbbell targets**")
+            stage_labels = {1: "Add reps", 2: "Move slowly", 3: "One side at a time"}
             state_rows = [
                 {
                     "Exercise": name,
-                    "Tier": f"Tier {st_d.get('tier', 1)}",
-                    "Next Target Reps": st_d.get("target_reps", low),
-                    "Tempo": "3-1-1-0 Slow" if st_d.get("tempo_active") else "Standard",
-                    "Status": st_d.get("note", ""),
+                    "Stage": stage_labels.get(st_d.get("tier", 1), "Add reps"),
+                    "Rep goal per set": st_d.get("target_reps", low),
+                    "Rep speed": "Slow" if st_d.get("tempo_active") else "Normal",
                 }
                 for name, st_d in ex_states.items()
             ]
             st.dataframe(pd.DataFrame(state_rows), hide_index=True, use_container_width=True)
+            st.caption("Check your workout plan for this session's actual targets.")
+        elif fixed_mode:
+            st.caption("Log your heaviest available dumbbell weight and completed reps to start tracking these targets.")
 
-        with st.expander("How progression works"):
+        with st.expander("How your workout gets harder"):
             st.markdown(f"""
-- **Standard Double Progression:** **Perfect** week: +{PERFECT_REP_STEP} rep/set | **Too Easy** week: +{EASY_REP_STEP} reps/set | **Too Hard** week: −1 rep/set. Reaching **{top_weighted} reps** prompts a weight increase and resets reps to **{low}**.
-- **Fixed / Limited Dumbbell Weight Ladder:**
-  1. **Tier 1 (Capped Rep Climb):** If target is **7 reps** and you complete **10 reps**, your next weekly target increases to **8–9 reps** and climbs toward **{FIXED_DB_COMPOUND_CEILING} reps** (compounds) or **{FIXED_DB_ISOLATION_CEILING} reps** (isolations).
-  2. **Tier 2 (`3-1-1-0` Slow Tempo):** After confirming the rep ceiling in two consecutive rated weeks at max weight, reps reset to **{low}** with a **3-second lowering phase + 1-second pause**.
-  3. **Tier 3 (Unilateral Swap):** Mastering the ceiling with slow tempo upgrades the exercise to a harder single-limb variation.
+**1. When you can use heavier weights**
+
+- **Perfect:** Add up to {PERFECT_REP_STEP} rep per set next week.
+- **Too Easy:** Add up to {EASY_REP_STEP} reps per set, if no session was Too Hard.
+- **Too Hard:** Reduce reps or make the workout easier. This takes priority.
+- Once you reach {top_weighted} reps, a positive weekly update can suggest a heavier weight and restart at {low} reps.
+- No ratings? Your targets stay the same.
+
+**2. When your dumbbells cannot get heavier**
+
+Turn on fixed-dumbbell mode in your profile. Log your weight and completed reps.
+
+1. **Add reps:** At your heaviest available weight, your target can rise by 1–2 reps per week, up to {FIXED_DB_COMPOUND_CEILING} for exercises using several muscle groups or {FIXED_DB_ISOLATION_CEILING} for isolation exercises.
+2. **Move slowly:** Confirm that rep limit in {FIXED_DB_CEILING_CONFIRM} weekly reviews. Start again at lower reps, taking 3 seconds to lower, 1 second to pause and 1 second to lift.
+3. **Train one side at a time:** Reach the limit again for {FIXED_DB_CEILING_CONFIRM} rated weeks with slow reps. The app looks for a suitable harder single-arm or single-leg exercise. If none is available, keep your current exercise.
+
+If the workout is too hard, the app can reduce the target or remove slow reps. You do not need to buy heavier dumbbells.
             """)
 
     with st.container(border=True):
@@ -2395,8 +2422,8 @@ def page_learn():
         ("Movement Terms", "Bilateral", "A bilateral exercise uses both sides of the body together.", "A barbell squat, bench press, or standard push-up is bilateral."),
         ("Plan Structure", "Warm-up", "A warm-up raises body temperature and prepares the joints and muscles for the main workout.", "Use light movement and rehearsal sets before demanding lifts."),
         ("Plan Structure", "Finisher", "A finisher is a short final block, often cardio or flexibility work, completed after resistance training.", "Brisk walking or a chest stretch can appear at the end of a session."),
-        ("Progression", "Progressive Overload", "Progressive overload is a gradual increase in training challenge as your body adapts.", "In this app your sets stay the same. You add a repetition each week, and when you reach the top of the rep target you add a little weight and start again from the lower reps."),
-        ("Progression", "Fixed-Dumbbell Progression", "When heavier dumbbells are unavailable, you progress by climbing reps (up to 15–20), slowing down the lowering tempo (3-1-1-0), and upgrading to single-limb variations.", "If 7 reps is recommended and you complete 10 reps, log 10 in Actual Reps so your next weekly target may rise to 8–9 reps."),
+        ("Progression", "Progressive Overload", "Progressive overload is a gradual increase in training challenge as your body adapts.", "Your feedback can increase, reduce or maintain your rep target. After completing a rep range, the app may suggest a heavier weight and restart at lower reps."),
+        ("Progression", "Fixed-Dumbbell Progression", "When fixed-dumbbell mode is on, you can add reps, then move more slowly and try a harder one-side-at-a-time exercise if available.", "At your heaviest weight, log your weight and completed reps. Weekly feedback determines your next target."),
         ("Progression", "Tempo (3-1-1-0)", "Tempo controls repetition speed: 3 seconds lowering the weight, 1 second pause at the bottom stretch, 1 second lifting, and 0 seconds pause at the top.", "Slowing down the lowering phase increases muscle tension without needing heavier dumbbells."),
         ("Progression", "Choosing Your Weight", "Pick a weight you can lift comfortably for every repetition with good form. The last two repetitions should feel hard but still controlled.", "If you cannot finish the reps, go lighter. If all reps feel very easy, rate the workout Too Easy. Type the weight you use in the Weight (kg) column of your plan."),
         ("Progression", "Recovery", "Recovery is the time your body needs to repair and adapt between training sessions.", "Sleep, nutrition, rest days, and manageable training volume all support recovery."),
