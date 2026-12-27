@@ -1855,6 +1855,97 @@ def next_page_after_plan_creation():
     return "relevance"
 
 
+
+def navigation_scroll_signature(state):
+    """Identify a visible page, including the active workout day and week."""
+    page = state.get("page", "home")
+    if page == "plan":
+        plan = state.get("weekly_plan", pd.DataFrame())
+        scheduled = ordered_workout_days(plan)
+        finished = set(state.get("week_feedback", {})) | set(state.get("skipped_days", []))
+        day = next((d for d in scheduled if d not in finished), None)
+        return (page, state.get("user_id"), state.get("week_number", 1), day)
+    return (page, state.get("user_id"))
+
+
+def should_scroll_to_top(state):
+    """Consume a page/day change once; do not reset on normal widget reruns."""
+    signature = navigation_scroll_signature(state)
+    changed = state.get("_last_scroll_signature") != signature
+    state["_last_scroll_signature"] = signature
+    return changed
+
+
+SCROLL_TO_TOP_HTML = """
+<script>
+(() => {
+  // Run inside Streamlit's own HTML iframe; touch only the app's scroll containers.
+  // If the browser prevents parent access, leave the user's scrolling alone.
+  try {
+    const host = window.parent;
+    const doc = host.document;
+    let cancelled = false;
+    const userEvents = ["touchstart", "wheel", "pointerdown", "keydown"];
+    const cancel = () => { cancelled = true; };
+    const options = {capture: true, passive: true};
+    userEvents.forEach(name => doc.addEventListener(name, cancel, options));
+
+    const reset = () => {
+      if (cancelled || !window.frameElement || !window.frameElement.isConnected) return;
+      const targets = new Set([
+        doc.scrollingElement, doc.documentElement, doc.body,
+        ...doc.querySelectorAll('[data-testid="stMain"], [data-testid="stAppViewContainer"], [data-testid="stMainBlockContainer"], main, section.main')
+      ]);
+      // Support additional wrapping scroll containers in different Streamlit versions.
+      const appMain = doc.querySelector('[data-testid="stMainBlockContainer"], [data-testid="stMain"], main');
+      for (let node = appMain; node; node = node.parentElement) {
+        if (node.scrollHeight > node.clientHeight) targets.add(node);
+      }
+      for (const node of targets) {
+        if (!node) continue;
+        if (typeof node.scrollTo === "function") {
+          try { node.scrollTo({top: 0, left: 0, behavior: "instant"}); }
+          catch (_) { node.scrollTop = 0; }
+        } else { node.scrollTop = 0; }
+      }
+      try { host.scrollTo({top: 0, left: 0, behavior: "instant"}); }
+      catch (_) { host.scrollTo(0, 0); }
+    };
+    reset();
+    // Retry briefly to allow the newly rendered page to settle, then stop.
+    window.requestAnimationFrame(reset);
+    [100, 240, 400].forEach(ms => window.setTimeout(reset, ms));
+    window.setTimeout(() => {
+      userEvents.forEach(name => doc.removeEventListener(name, cancel, options));
+    }, 450);
+  } catch (_) {
+    // Scrolling is a convenience; it must never break the workout or survey.
+  }
+})();
+</script>
+"""
+
+
+def apply_navigation_scroll():
+    """Render a zero-height, one-shot scroll helper on full page/day changes only."""
+    changed = should_scroll_to_top(st.session_state)
+    # Keep a stable placeholder position on each full rerun so regular widget
+    # updates do not shift the subsequent layout.
+    placeholder = st.empty()
+    if changed:
+        try:
+            import streamlit.components.v1 as components
+            with placeholder.container():
+                # Different HTML even for consecutive page changes ensures the
+                # iframe reloads; do not inject JavaScript during input reruns.
+                nonce = secrets.token_hex(8)
+                components.html(SCROLL_TO_TOP_HTML + f"<!-- {nonce} -->",
+                                height=0, width=0, scrolling=False)
+        except Exception:
+            # No impact on the application if components are unavailable.
+            pass
+
+
 # =============================================================================
 # 3. UI PAGES
 # =============================================================================
@@ -2912,5 +3003,6 @@ pages = {
     'relevance': page_relevance,
 }
 
+apply_navigation_scroll()
 pages.get(st.session_state.page, page_home)()
 autosave()
