@@ -1888,115 +1888,97 @@ def render_day_fragment(day, day_data, session_minutes):
                        f"{day_data['Focus'].iloc[0].split(' + ')[0]} exercises match your current equipment/location.")
 
         ordered = day_data.assign(_s=day_data["Section"].map(SECTION_ORDER.index)).sort_values("_s", kind="stable")
-        table = ordered[["Section", "Exercise", "Target", "Type", "Movement", "Equipment", "Sets", "Reps", "Rest"]].reset_index(drop=True)
-        is_main = table["Section"] == "Main"
-        uses_weight = is_main & table["Equipment"].map(is_weighted)
-        uses_reps = is_main & table["Reps"].map(lambda value: parse_prescribed_reps(value) is not None)
-
+        rows = list(ordered.iterrows())
         w_drafts = st.session_state.weight_drafts.setdefault(day, {})
         r_drafts = st.session_state.rep_drafts.setdefault(day, {})
-
-        def weight_text(name, ok):
-            if not ok:
-                return "—"
-            kg = w_drafts.get(name, st.session_state.weights.get(name)) if not rated else st.session_state.weights.get(name)
-            return "" if kg is None else f"{kg:g}"
-
-        def actual_reps_text(name, rep_ok, prescription):
-            if not rep_ok:
-                return "—"
-            val = (r_drafts.get(name, parse_prescribed_reps(prescription))
-                   if not rated else st.session_state.actual_reps.get(name))
-            return "" if val is None else str(int(val))
-
-        table["Weight (kg)"] = [weight_text(name, ok) for name, ok in zip(table["Exercise"], uses_weight)]
-        table["Actual Reps"] = [
-            actual_reps_text(name, ok, prescription)
-            for name, ok, prescription in zip(table["Exercise"], uses_reps, table["Reps"])
-        ]
-        table = table[["Section", "Exercise", "Sets", "Reps", "Actual Reps", "Weight (kg)", "Rest",
-                       "Equipment", "Target", "Type", "Movement"]]
-
-        edited = st.data_editor(
-            table,
-            hide_index=True,
-            use_container_width=True,
-            height=38 * (len(table) + 1) + 4,
-            key=f"plan_{st.session_state.week_number}_{day}_{st.session_state.get('_editor_reset', 0)}",
-            disabled=[c for c in table.columns if c not in ("Weight (kg)", "Actual Reps")],
-            column_config={
-                "Section": st.column_config.TextColumn(width="small"),
-                "Sets": st.column_config.TextColumn(width="small"),
-                "Actual Reps": st.column_config.TextColumn(
-                    "Actual Reps",
-                    max_chars=3,
-                    validate=r"^(\d{1,2})?$",
-                    help="Starts at your planned reps. Change it to the number you completed, or clear it if not logged.",
-                ),
-                "Weight (kg)": st.column_config.TextColumn(
-                    "Weight (kg)",
-                    max_chars=6,
-                    validate=r"^(\d{1,3}([.,]\d{1,2})?)?$",
-                    help="Tap a cell to enter your weight in kg (e.g. 12.5). Rows with — do not need weights.",
-                ),
-            },
-        )
-
-        # Keep the current table entries, even if a user clears an existing weight.
-        invalid_entry = False
-        for name, ok, text in zip(edited["Exercise"], uses_weight, edited["Weight (kg)"]):
-            text = ("" if pd.isna(text) else str(text)).replace(",", ".").strip()
-            if not ok:
+        # Initialise even collapsed cards, preserving explicit cleared values.
+        for _, row in rows:
+            if row["Section"] != "Main":
                 continue
-            valid = bool(re.fullmatch(r"\d{1,3}(\.\d{1,2})?", text)) and float(text or 0) > 0
-            if text and not valid:
-                invalid_entry = True
-                continue
-            if rated:
-                if valid and st.session_state.weights.get(name) != float(text):
-                    save_weight(name, float(text))
-            else:
-                w_drafts[name] = float(text) if valid else None
+            name = row["Exercise"]
+            target = parse_prescribed_reps(row["Reps"])
+            if target is not None:
+                r_drafts.setdefault(name, target)
+            if is_weighted(row["Equipment"]):
+                w_drafts.setdefault(name, st.session_state.weights.get(name))
 
-        # Keep the displayed reps for this day, not the last workout's actual reps.
-        for name, ok, text in zip(edited["Exercise"], uses_reps, edited["Actual Reps"]):
-            text = "" if pd.isna(text) else str(text).strip()
-            if not ok:
-                continue
-            valid = bool(re.fullmatch(r"\d{1,2}", text)) and int(text or 0) > 0
-            if text and not valid:
-                invalid_entry = True
-                continue
-            if rated:
-                if valid:
-                    st.session_state.actual_reps[name] = int(text)
-            else:
-                r_drafts[name] = int(text) if valid else None
+        signature = (st.session_state.get("user_id"), st.session_state.week_number,
+                     day, tuple(str(row["Exercise"]) for _, row in rows))
+        if st.session_state.get("_card_signature") != signature:
+            st.session_state["_card_signature"] = signature
+            st.session_state["_card_open"] = 0
+            st.session_state["_card_done"] = []
+            st.session_state["_card_generation"] = st.session_state.get("_card_generation", 0) + 1
+        prefix = f"exercise_card_{st.session_state['_card_generation']}"
+        done = st.session_state["_card_done"]
+        st.caption(f"{len(done)} of {len(rows)} exercises marked complete")
+        st.progress(len(done) / max(1, len(rows)))
 
-        if not rated:
-            st.caption("Actual reps start at your planned reps. Weight uses your last logged weight, if available. Edit either number if needed. Clear a cell if you do not want to log it. Submit feedback to save the numbers shown here.")
+        def toggle_card(index):
+            st.session_state["_card_open"] = None if st.session_state["_card_open"] == index else index
 
-        invalid_weight = any((not ok) and str(text) != "—" for ok, text in zip(uses_weight, edited["Weight (kg)"]))
-        invalid_reps = any((not ok) and str(text) != "—" for ok, text in zip(uses_reps, edited["Actual Reps"]))
-        if invalid_weight or invalid_reps or invalid_entry:
-            st.session_state["_editor_reset"] = st.session_state.get("_editor_reset", 0) + 1
-            st.toast("Enter a positive number in an eligible rep or weight cell, or leave it blank.", icon="ℹ️")
-            st.rerun()
-            return
+        def complete_card(index):
+            if index not in done:
+                done.append(index)
+            st.session_state["_card_open"] = next(
+                (j for j in range(index + 1, len(rows)) if j not in done),
+                next((j for j in range(len(rows)) if j not in done), None))
 
-        selected = st.selectbox("Inspect form photos & instructions:", list(ordered["Exercise"]), key=f"sel_{day}")
-        col1, col2 = st.columns(2)
-        with col1:
-            if st.button("🔍 View Exercise Guide", key=f"btn_{day}", use_container_width=True):
-                st.session_state.selected_exercise = ordered[ordered["Exercise"] == selected].iloc[0]
-                navigate_to('exercise_detail')
-                full_rerun()
-        with col2:
-            btn_label = "✅ Completed" if rated else "🎉 Complete & Rate"
-            if st.button(btn_label, key=f"comp_{day}", disabled=rated, type="primary", use_container_width=True):
-                st.session_state.feedback_day = day
-                navigate_to('feedback')
-                full_rerun()
+        def number_control(label, key, drafts, name, step, minimum, maximum, fmt):
+            # Streamlit's numeric input provides native +/- controls and direct entry.
+            # Drafts survive widget cleanup when a card is collapsed or a page changes.
+            if key not in st.session_state:
+                value = drafts.get(name)
+                st.session_state[key] = None if value is None else (int(value) if isinstance(step, int) else float(value))
+            def changed():
+                drafts[name] = st.session_state[key]
+            value = st.number_input(label, min_value=minimum, max_value=maximum,
+                                    step=step, format=fmt, value=None, key=key,
+                                    on_change=changed, disabled=rated,
+                                    placeholder="Enter value")
+            if not rated:
+                drafts[name] = value
+
+        for i, (_, row) in enumerate(rows):
+            name = row["Exercise"]
+            main = row["Section"] == "Main"
+            target = parse_prescribed_reps(row["Reps"]) if main else None
+            weighted = main and is_weighted(row["Equipment"])
+            with st.container(border=True):
+                opened = st.session_state["_card_open"] == i
+                mark = "✓" if i in done else "○"
+                arrow = "▴" if opened else "▾"
+                st.button(f"{mark} {name}  {arrow}", key=f"{prefix}_open_{i}",
+                          use_container_width=True, on_click=toggle_card, args=(i,))
+                st.caption(f"{row['Section']} · {row['Sets']} sets · {row['Reps']} · Rest {row['Rest']}")
+                if opened:
+                    st.caption(f"{row['Target']} · {row['Equipment']}")
+                    if target is not None:
+                        number_control("Actual reps per set", f"{prefix}_reps_{i}", r_drafts,
+                                       name, 1, 1, 99, "%d")
+                    if weighted:
+                        previous = st.session_state.weights.get(name)
+                        if previous is not None:
+                            st.caption(f"Last logged weight: {previous:g} kg")
+                        number_control("Weight (kg)", f"{prefix}_kg_{i}", w_drafts,
+                                       name, 0.5, 0.01, 999.99, "%.2f")
+                    if target is not None or weighted:
+                        st.caption("Use + / − or type a number. Clear the field to skip logging it.")
+                    if st.button("View Exercise Guide", key=f"{prefix}_guide_{i}", use_container_width=True):
+                        st.session_state.selected_exercise = row
+                        navigate_to('exercise_detail')
+                        full_rerun()
+                    st.button("Complete Exercise" if i not in done else "Next Exercise",
+                              key=f"{prefix}_done_{i}", type="primary", use_container_width=True,
+                              disabled=rated, on_click=complete_card, args=(i,))
+        if len(done) == len(rows):
+            st.success("All exercises marked complete. Submit your workout feedback below.")
+        st.caption("Your reps and weights are saved when you submit feedback. You can reopen any exercise to edit them before submitting.")
+        if st.button("Completed" if rated else "Complete & Rate Workout", key=f"{prefix}_feedback",
+                     disabled=rated, type="primary", use_container_width=True):
+            st.session_state.feedback_day = day
+            navigate_to('feedback')
+            full_rerun()
 
 
 def page_plan():
@@ -2024,7 +2006,7 @@ def page_plan():
         st.write(
             "Choose a weight you can lift with clean form where the last 2 reps feel challenging. "
             "Sets stay fixed each week: you progress by adding reps first, then increasing weight (or tempo & unilateral variations if your dumbbell weight is limited). "
-            "Weights and Actual Reps typed into the table apply once you submit that day's feedback."
+            "Reps and weights entered in the exercise cards apply once you submit that day's feedback."
         )
 
     plan_df = st.session_state.weekly_plan
@@ -2209,7 +2191,7 @@ def page_feedback():
         rating = st.slider("Overall Session Rating (1 = Poor, 5 = Excellent)", 1, 5, 4,
                            help="This rates your experience. It does not change your reps or weights.")
 
-    # The workout table is the only place where reps and weights are entered.
+    # The workout cards are the only place where reps and weights are entered.
     main_today = plan_df[(plan_df["Day"] == day) & (plan_df["Section"] == "Main")].reset_index(drop=True)
 
     exercises_today = list(dict.fromkeys(plan_df[plan_df["Day"] == day]["Exercise"]))
