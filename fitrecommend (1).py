@@ -248,7 +248,7 @@ def apply_bright_mobile_theme():
     /* Mobile viewport adjustments */
     @media (max-width: 640px) {
         .block-container {
-            padding-top: 1.1rem !important;
+            padding-top: 4.5rem !important;
             padding-left: 0.85rem !important;
             padding-right: 0.85rem !important;
             padding-bottom: 2.5rem !important;
@@ -256,6 +256,15 @@ def apply_bright_mobile_theme():
         h1 { font-size: 1.85rem !important; }
         h2 { font-size: 1.38rem !important; }
         h3 { font-size: 1.18rem !important; }
+    }
+    /* Progress section headers: prominent, full-width touch targets. */
+    [data-testid="stExpander"] summary {
+        min-height: 52px;
+        padding: 0.8rem 1rem;
+    }
+    [data-testid="stExpander"] summary p {
+        font-weight: 700 !important;
+        font-size: 1.1rem !important;
     }
     /* Compact rep inputs only; retain native weight controls elsewhere. */
     [class*="st-key-compact_reps_"] [data-testid="stNumberInput"] button {
@@ -2285,7 +2294,7 @@ def page_feedback():
         if difficulty in diff_options:
             st.caption(difficulty_help[difficulty] + " Your full week's feedback decides the change.")
         else:
-            st.caption("Please tap one difficulty option before submitting.")
+            st.caption("Optional: if you skip this, Moderate will be recorded.")
 
         rating = st.slider("Overall Session Rating (1 = Poor, 5 = Excellent)", 1, 5, 4,
                            help="This rates your experience. It does not change your reps or weights.")
@@ -2301,12 +2310,10 @@ def page_feedback():
         joint_pain = st.multiselect(f"🩹 {TAG_JOINT_PAIN} (excluded from future plans; alternatives when available)", exercises_today)
         notes = st.text_area("Session Notes (optional)", placeholder="How did your energy or form feel today?")
 
-    if st.button("Submit Feedback ✅", type="primary", use_container_width=True,
-                 disabled=difficulty not in diff_options):
-        # A missing selection must never silently become a feedback rating.
+    if st.button("Submit Feedback ✅", type="primary", use_container_width=True):
+        # Treat skipped difficulty feedback as Moderate.
         if difficulty not in diff_options:
-            st.warning("Please select how difficult your workout was.")
-            return
+            difficulty = "Moderate"
         week = st.session_state.week_number
         first_time = day not in st.session_state.week_feedback
         st.session_state.week_feedback[day] = difficulty
@@ -2421,8 +2428,7 @@ def page_progress():
     else:
         harder_text = f"Not yet unlocked — up to {allowed_level}"
 
-    with st.container(border=True):
-        st.subheader("Workout Progression")
+    with st.expander("Workout Progression", expanded=False):
         st.caption("Your targets change based on your weekly feedback.")
         st.markdown(f"""
 - **Usual sets:** {sets} per exercise
@@ -2455,7 +2461,7 @@ def page_progress():
         elif fixed_mode:
             st.caption("Log your heaviest available dumbbell weight and completed reps to start tracking these targets.")
 
-        with st.expander("How your workout gets harder"):
+        if st.checkbox("Show how your workout gets harder", key="show_progression_guide"):
             st.markdown(f"""
 **1. When you can use heavier weights**
 
@@ -2477,8 +2483,7 @@ Turn on fixed-dumbbell mode in your profile. Log your weight and completed reps.
 Moderate keeps your rep goal and speed the same. If a workout is too hard or you cannot complete enough reps, the app can reduce the target or remove slow reps. You do not need to buy heavier dumbbells.
             """)
 
-    with st.container(border=True):
-        st.subheader("Strength & Weight Tracker")
+    with st.expander("Strength & Weight Tracker", expanded=False):
         w_log = pd.DataFrame(st.session_state.weight_log)
         if w_log.empty:
             st.write("Enter weights in the **Weight (kg)** column of your workout plan to track strength gains here.")
