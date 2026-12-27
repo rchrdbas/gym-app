@@ -1734,9 +1734,196 @@ def account_box():
             account_dialog()
 
 
+
+# =============================================================================
+# LAYER B — BLINDED PARTICIPANT RELEVANCE STUDY (separate from workout feedback)
+# =============================================================================
+RELEVANCE_PROTOCOL = "layer-b-v1"
+RELEVANCE_TABLE = "recommendation_relevance"
+
+
+def build_relevance_sample(kb, profile, feedback, plan, seed):
+    """Freeze 8 distinct ranked main-plan movements and 10 other eligible resistance movements."""
+    if plan.empty or not {"Section", "Exercise"}.issubset(plan.columns):
+        raise ValueError("Create a workout plan before starting this survey.")
+    safe = safety_filter(kb, profile)
+    safe = safe[safe["exercise_category"].eq("resistance")].copy()
+    # Match the plan assembler's overload exclusion as well as the hard safety filter.
+    heavy = {str(name).casefold() for name, tags in feedback.items()
+             if tags.get(TAG_TOO_HEAVY, 0) > 0}
+    safe = safe[~safe["exercise_name"].str.casefold().isin(heavy)]
+    main_names = set(plan.loc[plan["Section"].eq("Main"), "Exercise"])
+    ranked = rank_exercises(safe, profile, feedback)
+    selected = ranked[ranked["exercise_name"].isin(main_names)].drop_duplicates("exercise_name").head(8)
+    other = safe[~safe["exercise_name"].isin(main_names)].drop_duplicates("exercise_name")
+    if len(selected) != 8 or len(other) < 10:
+        raise ValueError(
+            f"This profile has {len(selected)} eligible main exercises (up to 8 counted) "
+            f"and {len(other)} other eligible resistance exercises. "
+            "The study requires at least 8 and 10 respectively. "
+            "Please tell the researcher; do not change your real profile just to qualify."
+        )
+    rng = np.random.default_rng(seed)
+    control = other.iloc[rng.choice(len(other), size=10, replace=False)]
+
+    def entry(row, group, rank=None):
+        return {
+            "exercise": str(row["exercise_name"]),
+            "group": group, "rank": rank,
+            "target": str(row["target_muscle"]),
+            "equipment": str(row["equipment_needed"]),
+            "difficulty": str(row["difficulty_level"]),
+            "instructions": str(row["instructions"]),
+            "image_1": str(row.get("image_1", "") or ""),
+            "image_2": str(row.get("image_2", "") or ""),
+        }
+
+    items = [entry(row, "recommended", rank)
+             for rank, (_, row) in enumerate(selected.iterrows(), start=1)]
+    items += [entry(row, "random") for _, row in control.iterrows()]
+    rng.shuffle(items)
+    for position, item in enumerate(items, start=1):
+        item["position"] = position
+    return items
+
+
+@st.cache_resource
+def _research_client():
+    from supabase import create_client
+    # The research table deliberately has no public/anon policy.
+    # A server-side service-role/secret key is required; never send it to the browser.
+    key = st.secrets.get("SUPABASE_RESEARCH_KEY") or st.secrets["SUPABASE_KEY"]
+    return create_client(st.secrets["SUPABASE_URL"], key)
+
+
+def load_relevance_record(user_id):
+    rows = (_research_client().table(RELEVANCE_TABLE).select("*")
+            .eq("user_id", user_id).eq("protocol", RELEVANCE_PROTOCOL).execute().data)
+    return rows[0] if rows else None
+
+
+def start_relevance_record(user_id):
+    profile = _backend_profile()
+    seed = secrets.randbits(32)
+    items = build_relevance_sample(exercise_kb, profile, st.session_state.feedback,
+                                   st.session_state.weekly_plan, seed)
+    snapshot = {key: profile.get(key) for key in (
+        "age", "fitness_goal", "workout_location", "available_equipment",
+        "preferred_days_per_week", "session_duration_minutes", "self_rated_fitness_level")}
+    snapshot["week"] = st.session_state.week_number
+    snapshot["study_beginner_confirmed"] = True
+    # Ignore a concurrent duplicate rather than replacing the sample.
+    (_research_client().table(RELEVANCE_TABLE).upsert(
+        {"user_id": user_id, "protocol": RELEVANCE_PROTOCOL, "seed": seed,
+         "profile": snapshot, "items": items},
+        on_conflict="user_id,protocol", ignore_duplicates=True).execute())
+    return load_relevance_record(user_id)
+
+
+def submit_relevance_record(user_id, answers):
+    if len(answers) != 18 or any(a not in ("Yes", "No") for a in answers):
+        raise ValueError("Answer every exercise with Yes or No.")
+    (_research_client().table(RELEVANCE_TABLE)
+     .update({"answers": [a == "Yes" for a in answers], "submitted_at": _now()})
+     .eq("user_id", user_id).eq("protocol", RELEVANCE_PROTOCOL)
+     .is_("submitted_at", "null").execute())
+    return load_relevance_record(user_id)
+
+
 # =============================================================================
 # 3. UI PAGES
 # =============================================================================
+def page_relevance():
+    if st.button("⬅ Back to Home", key="relevance_home", use_container_width=True):
+        navigate_to("home")
+        full_rerun()
+    st.title("Exercise Suitability Survey")
+    st.caption("Research study • 18 exercises")
+    user_id = st.session_state.get("user_id")
+    if not user_id:
+        st.info("Please sign in or create an account on the home page first.")
+        return
+    try:
+        record = load_relevance_record(user_id)
+    except Exception:
+        st.error("The research survey is unavailable right now. Please contact the researcher.")
+        return
+    if record and record.get("submitted_at"):
+        st.success("Thank you! Your answers have been saved. You only need to complete this survey once.")
+        return
+    if record is None:
+        if st.session_state.weekly_plan.empty:
+            st.info("Create your workout plan first, then return to this survey.")
+            return
+        if (st.session_state.week_number != 1 or st.session_state.completed_workouts
+                or st.session_state.week_feedback or st.session_state.skipped_days):
+            st.info("This study uses your first workout plan before any workouts or skipped sessions. "
+                    "Please contact the researcher if you have already started training.")
+            return
+        st.write("Review the exercises and tell us if each is suitable for you, based on your goal, "
+                 "experience, available equipment and comfort. You do not need to perform any exercise.")
+        st.caption("Your answers are saved for the research study under your account ID. "
+                   "They will not change your workout plan or progression.")
+        eligible = st.checkbox("I am 18 or older and have not done regular structured resistance training in the past 3 months.",
+                               key=f"relevance_eligible_{user_id}")
+        consent = st.checkbox("I agree to take part in this exercise suitability survey.",
+                              key=f"relevance_consent_{user_id}")
+        if st.button("Start survey", type="primary", disabled=not (eligible and consent),
+                     use_container_width=True):
+            try:
+                record = start_relevance_record(user_id)
+            except ValueError as err:
+                st.warning(str(err))
+                return
+            except Exception:
+                st.error("Could not start the survey. Please try again or contact the researcher.")
+                return
+        else:
+            return
+    if not record or len(record.get("items", [])) != 18:
+        st.error("The survey could not be loaded. Please contact the researcher.")
+        return
+
+    st.write("For each exercise, select **Yes** if you think it suits you or **No** if it does not. "
+             "There are no right or wrong answers. You do not need to try the exercises.")
+    with st.form(f"relevance_form_{user_id}", clear_on_submit=False):
+        answers = []
+        for item in record["items"]:
+            pos = item["position"]
+            with st.container(border=True):
+                st.subheader(f"{pos}. {item['exercise']}")
+                st.caption(f"Target: {item['target'].title()} · Equipment: {item['equipment'].title()} "
+                           f"· Level: {item['difficulty'].title()}")
+                # Identical presentation for both groups; no score or source shown.
+                photos = [(item.get("image_1"), "Start position"), (item.get("image_2"), "End position")]
+                cols = st.columns(2)
+                for col, (url, label) in zip(cols, photos):
+                    if url and url.startswith(("https://", "http://")):
+                        with col:
+                            st.image(url, caption=label, width=150)
+                if not any(url and url.startswith(("https://", "http://")) for url, _ in photos):
+                    st.caption("Photos unavailable. Please read the instructions.")
+                with st.expander("How to do this exercise"):
+                    st.write(item["instructions"])
+                answers.append(st.radio("Is this exercise suitable for me?", ["Yes", "No"],
+                                        index=None, horizontal=True,
+                                        key=f"relevance_{user_id}_{record['seed']}_{pos}"))
+        submitted = st.form_submit_button("Submit all 18 answers", type="primary",
+                                          use_container_width=True)
+    if submitted:
+        if any(a is None for a in answers):
+            st.warning("Please answer all 18 exercises before submitting.")
+            return
+        try:
+            saved = submit_relevance_record(user_id, answers)
+            if saved and saved.get("submitted_at"):
+                full_rerun()
+            else:
+                st.error("Your answers were not confirmed saved. Please try again.")
+        except Exception:
+            st.error("Unable to save your answers. Please try again; do not close this page yet.")
+
+
 def page_home():
     # Hero Card
     with st.container(border=True):
@@ -1786,6 +1973,10 @@ def page_home():
         if st.button("📘 Training Guide", use_container_width=True):
             navigate_to('learn')
             full_rerun()
+
+    if st.button("📝 Exercise Suitability Survey", use_container_width=True):
+        navigate_to("relevance")
+        full_rerun()
 
     st.write("")
     account_box()
@@ -2677,6 +2868,7 @@ pages = {
     'feedback': page_feedback,
     'progress': page_progress,
     'learn': page_learn,
+    'relevance': page_relevance,
 }
 
 pages.get(st.session_state.page, page_home)()
