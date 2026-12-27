@@ -2138,7 +2138,7 @@ def show_workout_card_photos(exercise_name):
         value = entry.get(column, "")
         if pd.notna(value) and str(value).strip():
             url = escape(str(value).strip(), quote=True)
-            photos.append(f'<figure style="flex:1 1 0;min-width:0;max-width:150px;margin:0;text-align:center;">'
+            photos.append(f'<figure style="flex:1 1 0;min-width:0;max-width:180px;margin:0;text-align:center;">'
                           f'<img src="{url}" alt="{label}" loading="lazy" '
                           'style="display:block;width:100%;max-width:180px;height:135px;object-fit:contain;background:white;border-radius:8px;border:1px solid #CBD5E1;box-sizing:border-box;">'
                           f'<figcaption style="font-size:0.75rem;font-weight:600;margin-top:4px;">{label}</figcaption></figure>')
