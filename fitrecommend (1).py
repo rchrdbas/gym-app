@@ -1830,6 +1830,25 @@ def submit_relevance_record(user_id, answers):
     return load_relevance_record(user_id)
 
 
+def next_page_after_plan_creation(first_plan):
+    """Offer the optional blinded survey before revealing a new participant's first plan."""
+    state = st.session_state
+    user_id = state.get("user_id")
+    if (not first_plan or not user_id or state.weekly_plan.empty
+            or state.week_number != 1 or state.completed_workouts
+            or state.week_feedback or state.skipped_days):
+        return "plan"
+    try:
+        record = load_relevance_record(user_id)
+    except Exception:
+        # Research database problems must never prevent someone using their workout.
+        state.flash = ("info", "Your workout plan is ready. The optional research survey is unavailable right now.")
+        return "plan"
+    if record and record.get("submitted_at"):
+        return "plan"
+    return "relevance"
+
+
 # =============================================================================
 # 3. UI PAGES
 # =============================================================================
@@ -1839,6 +1858,12 @@ def page_relevance():
         full_rerun()
     st.title("Exercise Suitability Survey")
     st.caption("Research study • 18 exercises")
+    if not st.session_state.weekly_plan.empty:
+        st.caption("This survey is optional. You can skip it and continue to your workout.")
+        if st.button("Continue to workout plan / Skip survey", key="relevance_skip",
+                     use_container_width=True):
+            navigate_to("plan")
+            full_rerun()
     user_id = st.session_state.get("user_id")
     if not user_id:
         st.info("Please sign in or create an account on the home page first.")
@@ -1917,6 +1942,8 @@ def page_relevance():
         try:
             saved = submit_relevance_record(user_id, answers)
             if saved and saved.get("submitted_at"):
+                st.session_state.flash = ("success", "Thank you! Your survey answers have been saved.")
+                navigate_to("home" if st.session_state.weekly_plan.empty else "plan")
                 full_rerun()
             else:
                 st.error("Your answers were not confirmed saved. Please try again.")
@@ -2113,6 +2140,7 @@ def page_profile():
 
 
 def page_loading():
+    first_plan = st.session_state.weekly_plan.empty
     st.title("Building Your Plan...")
     steps = [
         "Checking your fitness level and progression state...",
@@ -2131,7 +2159,7 @@ def page_loading():
         status.update(label="Workout plan ready!", state="complete", expanded=False)
 
     time.sleep(0.35)
-    navigate_to('plan')
+    navigate_to(next_page_after_plan_creation(first_plan))
     full_rerun()
 
 
