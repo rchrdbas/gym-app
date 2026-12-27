@@ -1654,7 +1654,7 @@ def autosave():
 
 
 @st.dialog("🔐 Account & Progress Sync")
-def account_dialog():
+def account_dialog(return_to_relevance=False):
     """Clean modal dialog for sign-in and registration so the home screen stays uncluttered."""
     st.write("Use a nickname and a 4–6 digit PIN (no real name needed) to save your progress across devices.")
     tab_login, tab_register = st.tabs(["Sign in", "Create account"])
@@ -1680,6 +1680,11 @@ def account_dialog():
                 st.session_state.user_id, st.session_state.nickname = user_id, nick
                 st.session_state["_saved_digest"] = None
                 st.session_state.flash = ("success", f"Welcome back, {nick}!" + (" Your saved plan has been loaded." if saved else ""))
+                if return_to_relevance:
+                    # Never overwrite an existing account plan with a guest plan.
+                    # If the account has no plan, let the participant create one first.
+                    navigate_to("profile" if st.session_state.weekly_plan.empty
+                                else next_page_after_plan_creation())
                 full_rerun()
 
     with tab_register:
@@ -1811,7 +1816,7 @@ def start_relevance_record(user_id):
         "age", "fitness_goal", "workout_location", "available_equipment",
         "preferred_days_per_week", "session_duration_minutes", "self_rated_fitness_level")}
     snapshot["week"] = st.session_state.week_number
-    snapshot["study_beginner_confirmed"] = True
+    snapshot["study_adult_confirmed"] = True
     # Ignore a concurrent duplicate rather than replacing the sample.
     (_research_client().table(RELEVANCE_TABLE).upsert(
         {"user_id": user_id, "protocol": RELEVANCE_PROTOCOL, "seed": seed,
@@ -1830,20 +1835,21 @@ def submit_relevance_record(user_id, answers):
     return load_relevance_record(user_id)
 
 
-def next_page_after_plan_creation(first_plan):
-    """Offer the optional blinded survey before revealing a new participant's first plan."""
+def next_page_after_plan_creation():
+    """Offer the survey on any unrated first-week plan, including regenerated plans."""
     state = st.session_state
-    user_id = state.get("user_id")
-    if (not first_plan or not user_id or state.weekly_plan.empty
-            or state.week_number != 1 or state.completed_workouts
+    if (state.weekly_plan.empty or state.week_number != 1 or state.completed_workouts
             or state.week_feedback or state.skipped_days):
         return "plan"
+    user_id = state.get("user_id")
+    if not user_id:
+        # Guests can register on the survey screen, or skip it.
+        return "relevance"
     try:
         record = load_relevance_record(user_id)
     except Exception:
-        # Research database problems must never prevent someone using their workout.
-        state.flash = ("info", "Your workout plan is ready. The optional research survey is unavailable right now.")
-        return "plan"
+        # Show a clear, skippable survey setup error instead of silently bypassing it.
+        return "relevance"
     if record and record.get("submitted_at"):
         return "plan"
     return "relevance"
@@ -1866,12 +1872,19 @@ def page_relevance():
             full_rerun()
     user_id = st.session_state.get("user_id")
     if not user_id:
-        st.info("Please sign in or create an account on the home page first.")
+        st.info("Create an account or sign in to save your 18 survey answers. You can also skip the survey.")
+        if storage_ready():
+            if st.button("Sign in / Create account", key="relevance_account",
+                         type="primary", use_container_width=True):
+                account_dialog(return_to_relevance=True)
+        else:
+            st.warning("Account storage is unavailable. Please ask the researcher to check the database setup.")
         return
     try:
         record = load_relevance_record(user_id)
     except Exception:
-        st.error("The research survey is unavailable right now. Please contact the researcher.")
+        st.error("The survey could not connect to its research table. Ask the researcher to check "
+                 "that relevance_schema.sql has been run and that the server-side research key is configured.")
         return
     if record and record.get("submitted_at"):
         st.success("Thank you! Your answers have been saved. You only need to complete this survey once.")
@@ -1885,14 +1898,15 @@ def page_relevance():
             st.info("This study uses your first workout plan before any workouts or skipped sessions. "
                     "Please contact the researcher if you have already started training.")
             return
+        st.success("Your workout plan is ready! Complete this optional survey before viewing it.")
         st.write("Review the exercises and tell us if each is suitable for you, based on your goal, "
                  "experience, available equipment and comfort. You do not need to perform any exercise.")
         st.caption("Your answers are saved for the research study under your account ID. "
                    "They will not change your workout plan or progression.")
-        eligible = st.checkbox("I am 18 or older and have not done regular structured resistance training in the past 3 months.",
-                               key=f"relevance_eligible_{user_id}")
-        consent = st.checkbox("I agree to take part in this exercise suitability survey.",
-                              key=f"relevance_consent_{user_id}")
+        eligible = st.checkbox("I confirm that I am 18 years old or above.",
+                               key=f"relevance_adult_confirmed_{user_id}")
+        consent = st.checkbox("I agree to participate in this exercise suitability survey.",
+                              key=f"relevance_adult_consent_{user_id}")
         if st.button("Start survey", type="primary", disabled=not (eligible and consent),
                      use_container_width=True):
             try:
@@ -2140,7 +2154,6 @@ def page_profile():
 
 
 def page_loading():
-    first_plan = st.session_state.weekly_plan.empty
     st.title("Building Your Plan...")
     steps = [
         "Checking your fitness level and progression state...",
@@ -2159,7 +2172,7 @@ def page_loading():
         status.update(label="Workout plan ready!", state="complete", expanded=False)
 
     time.sleep(0.35)
-    navigate_to(next_page_after_plan_creation(first_plan))
+    navigate_to(next_page_after_plan_creation())
     full_rerun()
 
 
