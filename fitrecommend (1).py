@@ -319,7 +319,7 @@ _defaults = {
     "weight_drafts": {},                # {day: {exercise_name: kg}} typed but NOT counted until that day's feedback is submitted
     "weight_log": [],                   # [{"week", "exercise", "kg"}] one entry per exercise per week
     "actual_reps": {},                  # {exercise_name: int_reps} counted completed reps (days with feedback submitted)
-    "rep_drafts": {},                   # {day: {exercise_name: int_reps}} typed but NOT counted until feedback is submitted
+    "rep_drafts": {},                   # {day: {exercise_name: list_of_set_reps}} typed but NOT counted until feedback is submitted
     "week_number": 1,
     "week_feedback": {},                # {day: "Too Easy"/"Perfect"/"Moderate"/"Too Hard"} for this week
     "session_log": [],                  # one entry per rated session
@@ -1153,6 +1153,19 @@ def parse_prescribed_reps(reps_text):
     return int(m.group(1)) if m else None
 
 
+def normalise_set_reps(value, sets, target):
+    """Migrate older single-rep drafts and retain individual set entries."""
+    values = list(value) if isinstance(value, list) else [value] * sets
+    return (values + [target] * sets)[:sets]
+
+
+def progression_reps(values):
+    """Use the lowest completed set; missing entries cannot trigger progression."""
+    if not values or any(v is None for v in values):
+        return None
+    return min(int(v) for v in values)
+
+
 def find_harder_unilateral_variation(exercise_name, profile):
     """Finds a harder unilateral or +1 difficulty variation in `exercise_kb` for Tier 3 fixed-dumbbell swaps."""
     match = exercise_kb[exercise_kb["exercise_name"].str.lower() == exercise_name.strip().lower()]
@@ -1924,7 +1937,13 @@ def render_day_fragment(day, day_data, session_minutes):
             name = row["Exercise"]
             target = parse_prescribed_reps(row["Reps"])
             if target is not None:
-                r_drafts.setdefault(name, target)
+                sets = int(row["Sets"])
+                r_drafts[name] = normalise_set_reps(r_drafts.get(name, target), sets, target)
+                if rated:
+                    saved = next((e.get("set_reps", {}).get(name) for e in st.session_state.session_log
+                                  if e.get("week") == st.session_state.week_number and e.get("day") == day), None)
+                    if saved is not None:
+                        r_drafts[name] = normalise_set_reps(saved, sets, target)
             if is_weighted(row["Equipment"]):
                 w_drafts.setdefault(name, st.session_state.weights.get(name))
 
@@ -1981,8 +2000,19 @@ def render_day_fragment(day, day_data, session_minutes):
                     st.caption(f"{row['Target']} · {row['Equipment']}")
                     show_workout_card_photos(name)
                     if target is not None:
-                        number_control("Actual reps per set", f"{prefix}_reps_{i}", r_drafts,
-                                       name, 1, 1, 99, "%d")
+                        st.markdown("**Actual reps for each set**")
+                        for set_index in range(int(row["Sets"])):
+                            set_key = f"{prefix}_reps_{i}_{set_index}"
+                            if set_key not in st.session_state:
+                                st.session_state[set_key] = r_drafts[name][set_index]
+                            def save_set(key=set_key, exercise=name, index=set_index):
+                                r_drafts[exercise][index] = st.session_state[key]
+                            value = st.number_input(f"Set {set_index + 1} · Reps", min_value=0,
+                                                    max_value=99, step=1, format="%d", value=None,
+                                                    key=set_key, on_change=save_set, disabled=rated,
+                                                    placeholder="Enter reps")
+                            if not rated:
+                                r_drafts[name][set_index] = value
                     if weighted:
                         previous = st.session_state.weights.get(name)
                         if previous is not None:
@@ -2138,12 +2168,12 @@ def show_workout_card_photos(exercise_name):
         value = entry.get(column, "")
         if pd.notna(value) and str(value).strip():
             url = escape(str(value).strip(), quote=True)
-            photos.append(f'<figure style="flex:1 1 0;min-width:0;max-width:250px;margin:0;text-align:center;">'
+            photos.append(f'<figure style="width:100%;max-width:200px;margin:0;text-align:center;">'
                           f'<img src="{url}" alt="{label}" loading="lazy" '
-                          'style="display:block;width:100%;max-width:250px;height:188px;object-fit:contain;background:white;border-radius:8px;border:1px solid #CBD5E1;box-sizing:border-box;">'
+                          'style="display:block;width:100%;max-width:200px;height:150px;object-fit:contain;background:white;border-radius:8px;border:1px solid #CBD5E1;box-sizing:border-box;">'
                           f'<figcaption style="font-size:0.75rem;font-weight:600;margin-top:4px;">{label}</figcaption></figure>')
     if photos:
-        st.markdown('<div style="display:flex;justify-content:center;gap:12px;width:100%;margin:8px 0 12px;">'
+        st.markdown('<div style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;margin:8px 0 12px;">'
                     + ''.join(photos) + '</div>', unsafe_allow_html=True)
 
 
@@ -2291,7 +2321,10 @@ def page_feedback():
                 save_weight(name, kg)
 
             rec_reps = parse_prescribed_reps(m_row["Reps"])
-            done_reps = typed_reps.get(name, rec_reps)
+            set_values = normalise_set_reps(typed_reps.get(name, rec_reps), int(m_row["Sets"]), rec_reps)
+            if rec_reps is not None:
+                st.session_state.session_log[-1].setdefault("set_reps", {})[name] = set_values
+            done_reps = progression_reps(set_values)
             if rec_reps is not None and done_reps is not None:
                 st.session_state.actual_reps[name] = int(done_reps)
                 # A fixed-dumbbell review uses this session's displayed, logged load.
