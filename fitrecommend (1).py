@@ -1979,6 +1979,7 @@ def render_day_fragment(day, day_data, session_minutes):
                 st.caption(f"{row['Section']} · {row['Sets']} sets · {row['Reps']} · Rest {row['Rest']}")
                 if opened:
                     st.caption(f"{row['Target']} · {row['Equipment']}")
+                    show_workout_card_photos(name)
                     if target is not None:
                         number_control("Actual reps per set", f"{prefix}_reps_{i}", r_drafts,
                                        name, 1, 1, 99, "%d")
@@ -2123,6 +2124,27 @@ def show_exercise_photos(image_1, image_2):
   <figure><div class="ex-photo"><img src="{escape(image_2)}" alt="End position" loading="lazy"></div>
           <figcaption><span>2.</span>End Position</figcaption></figure>
 </div>""", unsafe_allow_html=True)
+
+
+def show_workout_card_photos(exercise_name):
+    """Compact database photo pair, displayed only in the open workout card."""
+    key = str(exercise_name).strip().lower()
+    match = exercise_kb[exercise_kb["exercise_name"].astype(str).str.strip().str.lower() == key]
+    if match.empty:
+        return
+    entry = match.iloc[0]
+    photos = []
+    for column, label in (("image_1", "Start position"), ("image_2", "End position")):
+        value = entry.get(column, "")
+        if pd.notna(value) and str(value).strip():
+            url = escape(str(value).strip(), quote=True)
+            photos.append(f'<figure style="flex:1 1 0;min-width:0;max-width:150px;margin:0;text-align:center;">'
+                          f'<img src="{url}" alt="{label}" loading="lazy" '
+                          'style="display:block;width:100%;max-width:150px;height:110px;object-fit:contain;background:white;border-radius:8px;border:1px solid #CBD5E1;box-sizing:border-box;">'
+                          f'<figcaption style="font-size:0.75rem;font-weight:600;margin-top:4px;">{label}</figcaption></figure>')
+    if photos:
+        st.markdown('<div style="display:flex;justify-content:center;gap:12px;width:100%;margin:8px 0 12px;">'
+                    + ''.join(photos) + '</div>', unsafe_allow_html=True)
 
 
 def page_exercise_detail():
