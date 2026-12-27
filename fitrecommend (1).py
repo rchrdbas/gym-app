@@ -1891,6 +1891,7 @@ def render_day_fragment(day, day_data, session_minutes):
         table = ordered[["Section", "Exercise", "Target", "Type", "Movement", "Equipment", "Sets", "Reps", "Rest"]].reset_index(drop=True)
         is_main = table["Section"] == "Main"
         uses_weight = is_main & table["Equipment"].map(is_weighted)
+        uses_reps = is_main & table["Reps"].map(lambda value: parse_prescribed_reps(value) is not None)
 
         w_drafts = st.session_state.weight_drafts.setdefault(day, {})
         r_drafts = st.session_state.rep_drafts.setdefault(day, {})
@@ -1901,14 +1902,18 @@ def render_day_fragment(day, day_data, session_minutes):
             kg = w_drafts.get(name, st.session_state.weights.get(name)) if not rated else st.session_state.weights.get(name)
             return "" if kg is None else f"{kg:g}"
 
-        def actual_reps_text(name, main_ok):
-            if not main_ok:
+        def actual_reps_text(name, rep_ok, prescription):
+            if not rep_ok:
                 return "—"
-            val = r_drafts.get(name, st.session_state.actual_reps.get(name)) if not rated else st.session_state.actual_reps.get(name)
+            val = (r_drafts.get(name, parse_prescribed_reps(prescription))
+                   if not rated else st.session_state.actual_reps.get(name))
             return "" if val is None else str(int(val))
 
         table["Weight (kg)"] = [weight_text(name, ok) for name, ok in zip(table["Exercise"], uses_weight)]
-        table["Actual Reps"] = [actual_reps_text(name, ok) for name, ok in zip(table["Exercise"], is_main)]
+        table["Actual Reps"] = [
+            actual_reps_text(name, ok, prescription)
+            for name, ok, prescription in zip(table["Exercise"], uses_reps, table["Reps"])
+        ]
         table = table[["Section", "Exercise", "Sets", "Reps", "Actual Reps", "Weight (kg)", "Rest",
                        "Equipment", "Target", "Type", "Movement"]]
 
@@ -1926,7 +1931,7 @@ def render_day_fragment(day, day_data, session_minutes):
                     "Actual Reps",
                     max_chars=3,
                     validate=r"^(\d{1,2})?$",
-                    help="Tap to record reps you completed (e.g. 10 when 7 was recommended). Used to adapt fixed-dumbbell targets.",
+                    help="Starts at your planned reps. Change it to the number you completed, or clear it if not logged.",
                 ),
                 "Weight (kg)": st.column_config.TextColumn(
                     "Weight (kg)",
@@ -1937,47 +1942,47 @@ def render_day_fragment(day, day_data, session_minutes):
             },
         )
 
-        # Persist Weight (kg) edits
+        # Keep the current table entries, even if a user clears an existing weight.
+        invalid_entry = False
         for name, ok, text in zip(edited["Exercise"], uses_weight, edited["Weight (kg)"]):
-            text = str(text or "").replace(",", ".").strip()
+            text = ("" if pd.isna(text) else str(text)).replace(",", ".").strip()
             if not ok:
                 continue
             valid = bool(re.fullmatch(r"\d{1,3}(\.\d{1,2})?", text)) and float(text or 0) > 0
+            if text and not valid:
+                invalid_entry = True
+                continue
             if rated:
                 if valid and st.session_state.weights.get(name) != float(text):
                     save_weight(name, float(text))
-                    st.toast(f"Updated {name} weight to {float(text):g} kg", icon="💾")
-            elif valid and w_drafts.get(name, st.session_state.weights.get(name)) != float(text):
-                w_drafts[name] = float(text)
-                st.toast(f"Draft saved: {name} ({float(text):g} kg)", icon="📝")
-            elif text == "" and name in w_drafts:
-                del w_drafts[name]
+            else:
+                w_drafts[name] = float(text) if valid else None
 
-        # Persist Actual Reps edits
-        for name, ok, text in zip(edited["Exercise"], is_main, edited["Actual Reps"]):
-            text = str(text or "").strip()
+        # Keep the displayed reps for this day, not the last workout's actual reps.
+        for name, ok, text in zip(edited["Exercise"], uses_reps, edited["Actual Reps"]):
+            text = "" if pd.isna(text) else str(text).strip()
             if not ok:
                 continue
             valid = bool(re.fullmatch(r"\d{1,2}", text)) and int(text or 0) > 0
+            if text and not valid:
+                invalid_entry = True
+                continue
             if rated:
-                if valid and st.session_state.actual_reps.get(name) != int(text):
+                if valid:
                     st.session_state.actual_reps[name] = int(text)
-                    st.toast(f"Updated {name} completed reps to {int(text)}", icon="💾")
-            elif valid and r_drafts.get(name, st.session_state.actual_reps.get(name)) != int(text):
-                r_drafts[name] = int(text)
-                st.toast(f"Reps logged: {name} ({int(text)} reps)", icon="📝")
-            elif text == "" and name in r_drafts:
-                del r_drafts[name]
+            else:
+                r_drafts[name] = int(text) if valid else None
 
         if not rated:
-            st.caption("💡 Tip: Tap **Actual Reps** (e.g., `10` if you beat `7`) and **Weight (kg)** cells above. They update your progression when you submit feedback.")
+            st.caption("Actual reps start at your planned reps. Weight uses your last logged weight, if available. Edit either number if needed. Clear a cell if you do not want to log it. Submit feedback to save the numbers shown here.")
 
         invalid_weight = any((not ok) and str(text) != "—" for ok, text in zip(uses_weight, edited["Weight (kg)"]))
-        invalid_reps = any((not ok) and str(text) != "—" for ok, text in zip(is_main, edited["Actual Reps"]))
-        if invalid_weight or invalid_reps:
+        invalid_reps = any((not ok) and str(text) != "—" for ok, text in zip(uses_reps, edited["Actual Reps"]))
+        if invalid_weight or invalid_reps or invalid_entry:
             st.session_state["_editor_reset"] = st.session_state.get("_editor_reset", 0) + 1
-            st.toast("Only Main resistance exercises accept weights or rep logs.", icon="ℹ️")
+            st.toast("Enter a positive number in an eligible rep or weight cell, or leave it blank.", icon="ℹ️")
             st.rerun()
+            return
 
         selected = st.selectbox("Inspect form photos & instructions:", list(ordered["Exercise"]), key=f"sel_{day}")
         col1, col2 = st.columns(2)
@@ -2204,26 +2209,8 @@ def page_feedback():
         rating = st.slider("Overall Session Rating (1 = Poor, 5 = Excellent)", 1, 5, 4,
                            help="This rates your experience. It does not change your reps or weights.")
 
-    # Allow logging / confirming Actual Reps right here for dumbbell / main resistance exercises
+    # The workout table is the only place where reps and weights are entered.
     main_today = plan_df[(plan_df["Day"] == day) & (plan_df["Section"] == "Main")].reset_index(drop=True)
-    drafted_reps_today = st.session_state.rep_drafts.get(day, {})
-    feedback_rep_inputs = {}
-    if not main_today.empty:
-        with st.container(border=True):
-            st.subheader("Completed Reps Log (Optional — For Fixed Dumbbell Weights)")
-            st.caption("Enter the reps you actually completed. In fixed-dumbbell mode, the app uses your reps, logged maximum weight and weekly feedback to adjust your next target.")
-            for _, r_row in main_today.iterrows():
-                ex_n = r_row["Exercise"]
-                rec_n = parse_prescribed_reps(r_row["Reps"]) or 8
-                default_val = int(drafted_reps_today.get(ex_n, rec_n))
-                feedback_rep_inputs[ex_n] = st.number_input(
-                    f"{ex_n} (Recommended: {r_row['Reps']})",
-                    min_value=1,
-                    max_value=50,
-                    value=default_val,
-                    step=1,
-                    key=f"fb_reps_{day}_{ex_n}",
-                )
 
     exercises_today = list(dict.fromkeys(plan_df[plan_df["Day"] == day]["Exercise"]))
     with st.container(border=True):
@@ -2260,7 +2247,7 @@ def page_feedback():
                 pass
 
         typed_w = st.session_state.weight_drafts.pop(day, {})
-        st.session_state.rep_drafts.pop(day, None)
+        typed_reps = st.session_state.rep_drafts.pop(day, {})
         profile = st.session_state.profile
         prog = st.session_state.progression
         limited_db = bool(profile.get("limited_dumbbell_weight", False))
@@ -2274,16 +2261,13 @@ def page_feedback():
                 save_weight(name, kg)
 
             rec_reps = parse_prescribed_reps(m_row["Reps"])
-            done_reps = feedback_rep_inputs.get(name)
+            done_reps = typed_reps.get(name, rec_reps)
             if rec_reps is not None and done_reps is not None:
                 st.session_state.actual_reps[name] = int(done_reps)
-                # Trigger per-exercise fixed-dumbbell progression when:
-                #   - User enabled Limited Dumbbell mode on a dumbbell-like exercise (and weight is at/near cap or unspecified), OR
-                #   - User explicitly outperformed prescribed reps on a dumbbell-like exercise (e.g. 10 vs 7)
-                at_weight_cap = (kg is None) or (float(kg) >= max_db_kg - 0.01)
+                # A fixed-dumbbell review uses this session's displayed, logged load.
+                at_weight_cap = kg is not None and float(kg) >= max_db_kg - 0.01
                 is_db = is_dumbbell_equipment(equipment)
-                has_existing_state = name in (prog.get("exercise_states") or {})
-                if first_time and is_db and limited_db and at_weight_cap and kg is not None:
+                if first_time and is_db and limited_db and at_weight_cap:
                     ex_msg = update_fixed_dumbbell_exercise(
                         prog=prog,
                         exercise_name=name,
