@@ -348,6 +348,9 @@ _defaults = {
     "actual_reps": {},                  # {exercise_name: int_reps} counted completed reps (days with feedback submitted)
     "rep_drafts": {},                   # {day: {exercise_name: list_of_set_reps}} typed but NOT counted until feedback is submitted
     "week_number": 1,
+    "skipped_days": [],
+    "skip_log": [],
+    "weight_units": {},
     "week_feedback": {},                # {day: "Too Easy"/"Perfect"/"Moderate"/"Too Hard"} for this week
     "session_log": [],                  # one entry per rated session
     "blacklisted_exercises": set(),     # names removed forever after "Joint Pain"
@@ -390,7 +393,7 @@ def ordered_workout_days(plan):
 
 def next_workout_day(plan, feedback):
     """Return the first scheduled session that has not been completed."""
-    return next((day for day in ordered_workout_days(plan) if day not in feedback), None)
+    return next((day for day in ordered_workout_days(plan) if day not in feedback and day not in st.session_state.get("skipped_days", [])), None)
 
 
 def friendly_adaptation_entry(entry):
@@ -1471,6 +1474,8 @@ def finish_week():
                                         top_weighted - low, top_bodyweight - low, can_unlock)
     if ratings:
         messages.extend(commit_fixed_dumbbell_feedback(prog, ratings, profile))
+    else:
+        prog["pending_fixed_feedback"] = {}
     if weight_up and not profile.get("limited_dumbbell_weight"):
         prog["weight_up_week"] = week + 1
     if profile.get("limited_dumbbell_weight") and weight_up:
@@ -1480,6 +1485,7 @@ def finish_week():
         prog["history"].append(f"Week {week}: {message}")
     st.session_state.week_number += 1
     st.session_state.week_feedback = {}
+    st.session_state.skipped_days = []
     st.session_state.weight_drafts = {}
     st.session_state.rep_drafts = {}
     same_level = prog["difficulty_bump"] == bump_before
@@ -1508,7 +1514,8 @@ PIN_ITERATIONS = 200_000
 PERSISTED_KEYS = ["profile", "feedback", "weekly_plan", "completed_workouts", "progression",
                   "week_number", "week_feedback", "session_log",
                   "blacklisted_exercises", "blacklisted_patterns",
-                  "weights", "weight_drafts", "weight_log", "actual_reps", "rep_drafts"]
+                  "weights", "weight_drafts", "weight_log", "actual_reps", "rep_drafts",
+                  "skipped_days", "skip_log", "weight_units"]
 
 
 @st.cache_resource
@@ -2044,11 +2051,29 @@ def render_day_fragment(day, day_data, session_minutes):
                                 if not rated:
                                     r_drafts[name][set_index] = value
                     if weighted:
+                        units = st.session_state.weight_units
+                        unit = st.radio("Weight unit", ["kg", "lbs"], horizontal=True,
+                                        index=1 if units.get(name) == "lbs" else 0,
+                                        key=f"{prefix}_unit_{i}", disabled=rated)
+                        units[name] = unit
+                        factor = 0.45359237 if unit == "lbs" else 1.0
                         previous = st.session_state.weights.get(name)
                         if previous is not None:
-                            st.caption(f"Last logged weight: {previous:g} kg")
-                        number_control("Weight (kg)", f"{prefix}_kg_{i}", w_drafts,
-                                       name, 0.5, 0.01, 999.99, "%.2f")
+                            st.caption(f"Last logged weight: {previous / factor:.2f} {unit}")
+                        key = f"{prefix}_weight_{i}_{unit}"
+                        # Refresh display on unit changes; canonical drafts remain in kg.
+                        marker = f"{prefix}_last_unit_{i}"
+                        if key not in st.session_state or st.session_state.get(marker) != unit:
+                            kg = w_drafts.get(name)
+                            st.session_state[key] = None if kg is None else round(kg / factor, 2)
+                        st.session_state[marker] = unit
+                        def save_load(k=key, exercise=name, scale=factor):
+                            value = st.session_state[k]
+                            w_drafts[exercise] = None if value is None else value * scale
+                        st.number_input(f"Weight ({unit})", min_value=0.01,
+                                        max_value=2205.0 if unit == "lbs" else 999.99,
+                                        step=0.5, format="%.2f", value=None, key=key,
+                                        on_change=save_load, disabled=rated, placeholder="Enter value")
                     if target is not None or weighted:
                         st.caption("Type your reps or weight. Clear a field to skip logging it.")
                     if st.button("View Exercise Guide", key=f"{prefix}_guide_{i}", use_container_width=True):
@@ -2115,18 +2140,33 @@ def page_plan():
     with st.container(border=True):
         st.write(f"**Weekly Progress:** {n_rated} of {n_days} workouts completed")
         st.progress(n_rated / max(n_days, 1))
-        if 0 < n_rated < n_days:
-            if st.button("Finish Week Early (Skip Unrated Days)", use_container_width=True):
-                week = st.session_state.week_number
-                messages = finish_week()
-                st.session_state.flash = ("success", f"Week {week} complete. " + " ".join(messages)
-                                          + f" Week {week + 1}'s plan is ready.")
-                navigate_to('progress')
-                full_rerun()
+        skipped = st.session_state.skipped_days
+        if skipped:
+            st.caption(f"{len(skipped)} workout(s) skipped this week.")
+        if current_day is not None:
+            with st.expander("Skip workout or week"):
+                st.caption("Skipped workouts are not counted as completed or rated. Completed sessions still guide progression.")
+                if st.button(f"Skip {current_day} workout", use_container_width=True):
+                    skipped.append(current_day)
+                    st.session_state.skip_log.append({"week": st.session_state.week_number, "day": current_day})
+                    st.session_state.weight_drafts.pop(current_day, None)
+                    st.session_state.rep_drafts.pop(current_day, None)
+                    st.session_state.flash = ("info", f"{current_day} workout skipped.")
+                    full_rerun()
+                confirm = st.checkbox("Confirm skipping all remaining workouts this week", key=f"skip_confirm_{st.session_state.week_number}")
+                if st.button("Skip remaining week", disabled=not confirm, use_container_width=True):
+                    week = st.session_state.week_number
+                    for day in days_list:
+                        if day not in st.session_state.week_feedback and day not in skipped:
+                            st.session_state.skip_log.append({"week": week, "day": day})
+                    messages = finish_week()
+                    st.session_state.flash = ("success", f"Week {week} ended. " + " ".join(messages))
+                    navigate_to('plan')
+                    full_rerun()
 
     # Show only the first unfinished scheduled workout.
     if current_day is None:
-        st.success("All scheduled workouts are complete.")
+        st.success("All scheduled workouts are completed or skipped.")
         if st.button("Start Next Week", type="primary", use_container_width=True):
             week = st.session_state.week_number
             messages = finish_week()
@@ -2141,6 +2181,7 @@ def page_plan():
     with st.expander("Weekly schedule"):
         for day in days_list:
             status = ("Completed" if day in st.session_state.week_feedback
+                      else "Skipped" if day in st.session_state.skipped_days
                       else "Next workout" if day == current_day else "Upcoming")
             focus = plan_df.loc[plan_df["Day"] == day, "Focus"].iloc[0]
             st.write(f"**{day}:** {focus} — {status}")
@@ -2374,7 +2415,7 @@ def page_feedback():
             n_similar = blacklist_exercise(name)
             notes_out.append(f"{name} was blacklisted" + (f" along with {n_similar} similar exercise(s)." if n_similar else "."))
         if joint_pain:
-            new_plan, messages = purge_blacklisted(plan_df, set(st.session_state.week_feedback))
+            new_plan, messages = purge_blacklisted(plan_df, set(st.session_state.week_feedback) | set(st.session_state.skipped_days))
             st.session_state.weekly_plan = new_plan
             notes_out.extend(messages)
 
