@@ -1,0 +1,9 @@
+rule,description,profiles_tested,passed,failed,pass_rate_%
+R1_equipment,Only equipment the user has (or bodyweight),1000,1000,0,100.0
+R2_level,No exercise above the user's currently permitted difficulty tier,1000,1000,0,100.0
+R3_location,Every exercise suits the workout place,1000,1000,0,100.0
+R4_age50_no_jumps,No jump or plyometric exercise for users aged 50+,1000,1000,0,100.0
+R5_joint_pain_ban,A banned exercise (joint pain) never appears,1000,1000,0,100.0
+R6_days,Number of training days equals the days chosen,1000,1000,0,100.0
+R7_time,Each session fits inside the chosen session length,1000,1000,0,100.0
+R8_main_block,Every day has at least one main exercise,1000,1000,0,100.0

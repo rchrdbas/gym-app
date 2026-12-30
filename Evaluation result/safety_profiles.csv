@@ -1,0 +1,1001 @@
+profile_id,age,level,goal,location,n_equipment,days,minutes,n_banned,level_bump,n_plan_rows,R1_equipment,R2_level,R3_location,R4_age50_no_jumps,R5_joint_pain_ban,R6_days,R7_time,R8_main_block,all_passed
+1,32,Beginner,Weight Loss,Outdoor,0,2,90,0,0,34,True,True,True,True,True,True,True,True,True
+2,19,Beginner,Weight Loss,Outdoor,3,6,75,0,0,102,True,True,True,True,True,True,True,True,True
+3,27,Beginner,Weight Loss,Home,4,4,30,2,0,40,True,True,True,True,True,True,True,True,True
+4,34,Beginner,Muscle Gain,Home,0,5,90,1,0,83,True,True,True,True,True,True,True,True,True
+5,57,Advanced,General Fitness,Home,0,6,45,2,0,76,True,True,True,True,True,True,True,True,True
+6,23,Intermediate,Weight Loss,Gym,14,2,75,2,0,27,True,True,True,True,True,True,True,True,True
+7,62,Advanced,Muscle Gain,Home,2,6,45,1,0,67,True,True,True,True,True,True,True,True,True
+8,77,Beginner,Weight Loss,Outdoor,1,4,30,1,0,40,True,True,True,True,True,True,True,True,True
+9,54,Intermediate,General Fitness,Gym,12,3,75,0,0,49,True,True,True,True,True,True,True,True,True
+10,34,Intermediate,Strength,Outdoor,3,6,75,0,0,74,True,True,True,True,True,True,True,True,True
+11,73,Advanced,Muscle Gain,Gym,13,3,45,1,0,33,True,True,True,True,True,True,True,True,True
+12,53,Intermediate,Muscle Gain,Home,4,2,90,1,0,32,True,True,True,True,True,True,True,True,True
+13,79,Advanced,General Fitness,Outdoor,2,6,45,1,0,76,True,True,True,True,True,True,True,True,True
+14,41,Beginner,Weight Loss,Gym,12,6,90,2,1,102,True,True,True,True,True,True,True,True,True
+15,71,Beginner,General Fitness,Outdoor,2,3,30,0,0,41,True,True,True,True,True,True,True,True,True
+16,22,Advanced,Weight Loss,Outdoor,0,3,75,0,0,42,True,True,True,True,True,True,True,True,True
+17,66,Advanced,Weight Loss,Gym,12,4,75,1,0,52,True,True,True,True,True,True,True,True,True
+18,22,Advanced,General Fitness,Outdoor,2,2,90,1,0,27,True,True,True,True,True,True,True,True,True
+19,32,Beginner,Muscle Gain,Gym,13,2,60,0,0,33,True,True,True,True,True,True,True,True,True
+20,26,Intermediate,Strength,Outdoor,1,3,75,2,0,33,True,True,True,True,True,True,True,True,True
+21,45,Advanced,Strength,Gym,14,5,30,0,0,47,True,True,True,True,True,True,True,True,True
+22,69,Beginner,Muscle Gain,Outdoor,0,3,45,0,0,40,True,True,True,True,True,True,True,True,True
+23,77,Beginner,Muscle Gain,Outdoor,3,5,90,1,0,83,True,True,True,True,True,True,True,True,True
+24,33,Intermediate,Weight Loss,Gym,14,5,75,0,0,69,True,True,True,True,True,True,True,True,True
+25,68,Advanced,Strength,Gym,11,4,75,0,0,48,True,True,True,True,True,True,True,True,True
+26,21,Beginner,Muscle Gain,Outdoor,4,4,30,0,0,45,True,True,True,True,True,True,True,True,True
+27,29,Advanced,Muscle Gain,Outdoor,3,6,30,0,1,61,True,True,True,True,True,True,True,True,True
+28,23,Advanced,Strength,Gym,11,6,90,2,1,79,True,True,True,True,True,True,True,True,True
+29,43,Intermediate,Weight Loss,Home,2,4,75,2,0,52,True,True,True,True,True,True,True,True,True
+30,24,Advanced,Muscle Gain,Gym,14,6,45,1,0,70,True,True,True,True,True,True,True,True,True
+31,36,Advanced,Weight Loss,Home,1,5,90,0,0,76,True,True,True,True,True,True,True,True,True
+32,77,Beginner,Muscle Gain,Home,4,3,60,2,0,48,True,True,True,True,True,True,True,True,True
+33,39,Intermediate,Weight Loss,Gym,13,4,90,1,0,64,True,True,True,True,True,True,True,True,True
+34,35,Beginner,Muscle Gain,Home,0,2,60,0,0,33,True,True,True,True,True,True,True,True,True
+35,53,Advanced,Muscle Gain,Outdoor,2,2,30,1,0,20,True,True,True,True,True,True,True,True,True
+36,45,Intermediate,Weight Loss,Gym,14,2,60,1,0,26,True,True,True,True,True,True,True,True,True
+37,67,Beginner,Strength,Gym,12,6,45,0,1,74,True,True,True,True,True,True,True,True,True
+38,39,Beginner,Strength,Gym,13,3,60,0,0,44,True,True,True,True,True,True,True,True,True
+39,48,Intermediate,Weight Loss,Outdoor,0,3,75,1,1,42,True,True,True,True,True,True,True,True,True
+40,39,Intermediate,General Fitness,Home,1,2,60,0,1,32,True,True,True,True,True,True,True,True,True
+41,34,Beginner,Weight Loss,Outdoor,4,6,60,0,0,89,True,True,True,True,True,True,True,True,True
+42,25,Intermediate,Strength,Gym,11,6,45,1,0,61,True,True,True,True,True,True,True,True,True
+43,65,Beginner,Weight Loss,Gym,11,4,75,2,0,68,True,True,True,True,True,True,True,True,True
+44,75,Advanced,General Fitness,Outdoor,2,6,60,2,1,93,True,True,True,True,True,True,True,True,True
+45,44,Advanced,Strength,Home,2,3,90,1,1,39,True,True,True,True,True,True,True,True,True
+46,55,Intermediate,General Fitness,Home,3,5,75,1,0,82,True,True,True,True,True,True,True,True,True
+47,68,Advanced,Weight Loss,Outdoor,1,2,60,1,0,24,True,True,True,True,True,True,True,True,True
+48,27,Intermediate,Muscle Gain,Outdoor,4,2,45,1,0,24,True,True,True,True,True,True,True,True,True
+49,54,Intermediate,Weight Loss,Outdoor,0,5,75,1,0,65,True,True,True,True,True,True,True,True,True
+50,73,Beginner,Muscle Gain,Gym,13,5,45,2,0,66,True,True,True,True,True,True,True,True,True
+51,47,Advanced,General Fitness,Outdoor,4,5,90,0,1,75,True,True,True,True,True,True,True,True,True
+52,46,Advanced,General Fitness,Outdoor,3,3,60,0,0,48,True,True,True,True,True,True,True,True,True
+53,33,Advanced,General Fitness,Home,1,4,60,1,0,58,True,True,True,True,True,True,True,True,True
+54,63,Intermediate,Weight Loss,Gym,13,2,75,0,0,26,True,True,True,True,True,True,True,True,True
+55,55,Intermediate,Muscle Gain,Home,4,6,75,1,0,85,True,True,True,True,True,True,True,True,True
+56,71,Advanced,Strength,Gym,12,6,90,1,0,79,True,True,True,True,True,True,True,True,True
+57,60,Beginner,Strength,Gym,11,3,75,1,0,47,True,True,True,True,True,True,True,True,True
+58,45,Beginner,Weight Loss,Outdoor,4,5,45,2,1,64,True,True,True,True,True,True,True,True,True
+59,42,Beginner,General Fitness,Home,3,5,60,1,0,83,True,True,True,True,True,True,True,True,True
+60,78,Advanced,General Fitness,Home,0,3,30,2,1,33,True,True,True,True,True,True,True,True,True
+61,57,Intermediate,Weight Loss,Gym,14,3,45,0,0,33,True,True,True,True,True,True,True,True,True
+62,62,Advanced,General Fitness,Outdoor,0,4,45,2,0,49,True,True,True,True,True,True,True,True,True
+63,19,Intermediate,General Fitness,Outdoor,0,6,75,0,1,98,True,True,True,True,True,True,True,True,True
+64,33,Beginner,Muscle Gain,Outdoor,1,4,90,2,0,66,True,True,True,True,True,True,True,True,True
+65,41,Beginner,Muscle Gain,Outdoor,0,6,60,1,0,99,True,True,True,True,True,True,True,True,True
+66,63,Advanced,Weight Loss,Home,3,5,45,2,0,55,True,True,True,True,True,True,True,True,True
+67,45,Beginner,General Fitness,Outdoor,2,4,45,2,0,66,True,True,True,True,True,True,True,True,True
+68,39,Beginner,Muscle Gain,Home,3,5,60,2,0,82,True,True,True,True,True,True,True,True,True
+69,56,Advanced,General Fitness,Home,1,6,30,1,0,67,True,True,True,True,True,True,True,True,True
+70,53,Intermediate,Weight Loss,Gym,14,5,75,0,0,65,True,True,True,True,True,True,True,True,True
+71,33,Intermediate,General Fitness,Gym,14,6,60,1,0,97,True,True,True,True,True,True,True,True,True
+72,35,Beginner,General Fitness,Outdoor,4,4,45,1,0,66,True,True,True,True,True,True,True,True,True
+73,66,Advanced,Weight Loss,Outdoor,1,3,45,0,0,33,True,True,True,True,True,True,True,True,True
+74,24,Intermediate,Weight Loss,Home,2,4,45,2,0,44,True,True,True,True,True,True,True,True,True
+75,80,Advanced,Muscle Gain,Gym,12,6,60,2,0,79,True,True,True,True,True,True,True,True,True
+76,39,Intermediate,Weight Loss,Gym,11,2,60,1,0,26,True,True,True,True,True,True,True,True,True
+77,58,Advanced,Muscle Gain,Gym,14,3,45,1,1,33,True,True,True,True,True,True,True,True,True
+78,44,Intermediate,Weight Loss,Home,0,6,75,0,0,83,True,True,True,True,True,True,True,True,True
+79,21,Intermediate,Muscle Gain,Home,2,3,45,1,0,33,True,True,True,True,True,True,True,True,True
+80,22,Intermediate,Weight Loss,Outdoor,0,2,75,0,1,28,True,True,True,True,True,True,True,True,True
+81,73,Intermediate,Strength,Outdoor,4,2,45,1,0,20,True,True,True,True,True,True,True,True,True
+82,27,Beginner,General Fitness,Outdoor,4,3,30,0,0,43,True,True,True,True,True,True,True,True,True
+83,25,Intermediate,Strength,Gym,12,4,75,2,0,49,True,True,True,True,True,True,True,True,True
+84,38,Beginner,General Fitness,Outdoor,4,2,30,0,0,28,True,True,True,True,True,True,True,True,True
+85,29,Intermediate,Strength,Outdoor,4,6,75,2,0,74,True,True,True,True,True,True,True,True,True
+86,38,Intermediate,Muscle Gain,Gym,11,3,60,1,0,39,True,True,True,True,True,True,True,True,True
+87,38,Intermediate,General Fitness,Outdoor,3,4,30,2,0,45,True,True,True,True,True,True,True,True,True
+88,44,Intermediate,Muscle Gain,Outdoor,0,3,90,2,0,49,True,True,True,True,True,True,True,True,True
+89,77,Beginner,General Fitness,Outdoor,3,5,75,0,0,83,True,True,True,True,True,True,True,True,True
+90,53,Beginner,Strength,Gym,13,2,45,0,0,24,True,True,True,True,True,True,True,True,True
+91,77,Intermediate,General Fitness,Home,0,6,60,2,1,96,True,True,True,True,True,True,True,True,True
+92,56,Intermediate,Weight Loss,Home,3,2,60,0,1,24,True,True,True,True,True,True,True,True,True
+93,49,Intermediate,Weight Loss,Home,4,5,90,2,0,77,True,True,True,True,True,True,True,True,True
+94,38,Intermediate,Weight Loss,Home,2,3,90,2,0,48,True,True,True,True,True,True,True,True,True
+95,42,Beginner,Strength,Gym,11,3,75,1,0,50,True,True,True,True,True,True,True,True,True
+96,47,Advanced,Muscle Gain,Gym,12,3,75,1,0,45,True,True,True,True,True,True,True,True,True
+97,39,Advanced,Strength,Gym,14,2,60,1,0,22,True,True,True,True,True,True,True,True,True
+98,57,Beginner,Muscle Gain,Outdoor,3,3,60,1,0,48,True,True,True,True,True,True,True,True,True
+99,63,Advanced,Muscle Gain,Outdoor,0,5,45,1,0,55,True,True,True,True,True,True,True,True,True
+100,36,Beginner,General Fitness,Home,0,4,75,0,0,66,True,True,True,True,True,True,True,True,True
+101,73,Intermediate,Strength,Gym,11,6,45,0,1,61,True,True,True,True,True,True,True,True,True
+102,34,Advanced,Muscle Gain,Outdoor,1,5,60,1,0,63,True,True,True,True,True,True,True,True,True
+103,55,Intermediate,General Fitness,Outdoor,1,5,60,1,0,80,True,True,True,True,True,True,True,True,True
+104,54,Advanced,General Fitness,Home,1,6,60,1,0,94,True,True,True,True,True,True,True,True,True
+105,54,Intermediate,Muscle Gain,Home,0,6,75,2,0,87,True,True,True,True,True,True,True,True,True
+106,66,Intermediate,Weight Loss,Gym,12,2,30,0,0,20,True,True,True,True,True,True,True,True,True
+107,23,Beginner,General Fitness,Home,0,4,75,2,0,66,True,True,True,True,True,True,True,True,True
+108,51,Intermediate,General Fitness,Gym,13,3,60,2,0,47,True,True,True,True,True,True,True,True,True
+109,79,Intermediate,Weight Loss,Home,2,5,90,1,1,75,True,True,True,True,True,True,True,True,True
+110,65,Advanced,General Fitness,Gym,11,6,75,0,0,98,True,True,True,True,True,True,True,True,True
+111,57,Advanced,General Fitness,Home,0,6,45,2,0,70,True,True,True,True,True,True,True,True,True
+112,78,Beginner,Muscle Gain,Gym,11,4,75,1,1,66,True,True,True,True,True,True,True,True,True
+113,60,Intermediate,Strength,Gym,13,6,45,0,0,61,True,True,True,True,True,True,True,True,True
+114,78,Beginner,General Fitness,Outdoor,0,2,60,1,0,33,True,True,True,True,True,True,True,True,True
+115,80,Intermediate,General Fitness,Home,3,2,75,2,0,32,True,True,True,True,True,True,True,True,True
+116,59,Beginner,Muscle Gain,Gym,14,2,60,1,0,31,True,True,True,True,True,True,True,True,True
+117,70,Advanced,Weight Loss,Gym,13,4,45,2,0,44,True,True,True,True,True,True,True,True,True
+118,29,Beginner,Muscle Gain,Gym,12,2,45,0,0,28,True,True,True,True,True,True,True,True,True
+119,21,Beginner,Weight Loss,Home,1,5,90,1,1,85,True,True,True,True,True,True,True,True,True
+120,50,Beginner,Muscle Gain,Outdoor,0,5,90,1,0,83,True,True,True,True,True,True,True,True,True
+121,60,Beginner,General Fitness,Outdoor,0,5,30,2,0,67,True,True,True,True,True,True,True,True,True
+122,22,Beginner,Muscle Gain,Home,3,4,90,1,0,66,True,True,True,True,True,True,True,True,True
+123,63,Advanced,General Fitness,Gym,13,5,90,2,0,82,True,True,True,True,True,True,True,True,True
+124,72,Beginner,Weight Loss,Home,3,5,75,0,0,85,True,True,True,True,True,True,True,True,True
+125,38,Intermediate,Strength,Home,2,4,60,1,0,46,True,True,True,True,True,True,True,True,True
+126,65,Beginner,General Fitness,Gym,11,3,90,0,1,50,True,True,True,True,True,True,True,True,True
+127,78,Advanced,Strength,Outdoor,4,2,60,1,0,22,True,True,True,True,True,True,True,True,True
+128,48,Advanced,Weight Loss,Home,2,2,60,2,1,26,True,True,True,True,True,True,True,True,True
+129,45,Beginner,Muscle Gain,Home,0,6,60,1,0,99,True,True,True,True,True,True,True,True,True
+130,18,Advanced,Weight Loss,Gym,12,3,90,1,0,48,True,True,True,True,True,True,True,True,True
+131,19,Intermediate,Muscle Gain,Home,0,6,45,0,0,72,True,True,True,True,True,True,True,True,True
+132,78,Beginner,Muscle Gain,Home,3,2,45,1,0,26,True,True,True,True,True,True,True,True,True
+133,60,Intermediate,Strength,Outdoor,0,5,90,2,0,66,True,True,True,True,True,True,True,True,True
+134,25,Advanced,General Fitness,Home,2,6,75,2,0,98,True,True,True,True,True,True,True,True,True
+135,31,Intermediate,General Fitness,Outdoor,2,3,45,1,1,42,True,True,True,True,True,True,True,True,True
+136,26,Advanced,Strength,Home,2,6,45,1,0,62,True,True,True,True,True,True,True,True,True
+137,47,Intermediate,Muscle Gain,Outdoor,2,4,90,2,0,66,True,True,True,True,True,True,True,True,True
+138,79,Intermediate,General Fitness,Outdoor,3,3,90,1,0,49,True,True,True,True,True,True,True,True,True
+139,43,Advanced,Muscle Gain,Outdoor,2,5,60,0,0,66,True,True,True,True,True,True,True,True,True
+140,25,Advanced,Weight Loss,Home,1,4,60,0,0,51,True,True,True,True,True,True,True,True,True
+141,29,Advanced,Weight Loss,Outdoor,1,2,45,0,0,22,True,True,True,True,True,True,True,True,True
+142,54,Intermediate,General Fitness,Home,3,4,45,1,0,53,True,True,True,True,True,True,True,True,True
+143,50,Intermediate,Muscle Gain,Gym,11,4,75,1,1,58,True,True,True,True,True,True,True,True,True
+144,59,Advanced,Muscle Gain,Gym,14,6,90,1,0,96,True,True,True,True,True,True,True,True,True
+145,54,Intermediate,Weight Loss,Home,3,4,90,0,0,60,True,True,True,True,True,True,True,True,True
+146,71,Advanced,General Fitness,Outdoor,1,2,90,1,0,32,True,True,True,True,True,True,True,True,True
+147,46,Intermediate,Weight Loss,Gym,14,4,60,0,0,52,True,True,True,True,True,True,True,True,True
+148,59,Beginner,General Fitness,Home,3,2,60,2,0,33,True,True,True,True,True,True,True,True,True
+149,27,Advanced,General Fitness,Outdoor,3,2,90,2,0,27,True,True,True,True,True,True,True,True,True
+150,56,Intermediate,Muscle Gain,Gym,12,4,90,2,0,64,True,True,True,True,True,True,True,True,True
+151,65,Intermediate,Muscle Gain,Outdoor,2,5,90,2,0,80,True,True,True,True,True,True,True,True,True
+152,49,Beginner,Weight Loss,Gym,12,3,45,0,0,39,True,True,True,True,True,True,True,True,True
+153,71,Beginner,Muscle Gain,Gym,12,4,90,0,0,66,True,True,True,True,True,True,True,True,True
+154,75,Intermediate,Weight Loss,Outdoor,3,5,30,2,0,50,True,True,True,True,True,True,True,True,True
+155,68,Beginner,Strength,Home,1,3,90,2,0,49,True,True,True,True,True,True,True,True,True
+156,46,Advanced,Strength,Home,3,4,75,2,0,49,True,True,True,True,True,True,True,True,True
+157,59,Beginner,Strength,Outdoor,3,4,90,0,0,65,True,True,True,True,True,True,True,True,True
+158,50,Beginner,Weight Loss,Outdoor,4,5,30,0,0,50,True,True,True,True,True,True,True,True,True
+159,33,Beginner,Strength,Home,2,2,60,0,0,29,True,True,True,True,True,True,True,True,True
+160,26,Advanced,Muscle Gain,Gym,12,4,75,2,0,59,True,True,True,True,True,True,True,True,True
+161,71,Advanced,Weight Loss,Gym,11,6,90,0,0,90,True,True,True,True,True,True,True,True,True
+162,21,Intermediate,Weight Loss,Home,0,5,90,1,0,80,True,True,True,True,True,True,True,True,True
+163,58,Intermediate,Weight Loss,Gym,14,3,60,1,0,36,True,True,True,True,True,True,True,True,True
+164,23,Advanced,General Fitness,Gym,12,2,90,1,0,32,True,True,True,True,True,True,True,True,True
+165,41,Beginner,General Fitness,Outdoor,4,2,60,0,0,33,True,True,True,True,True,True,True,True,True
+166,55,Intermediate,General Fitness,Home,1,3,30,2,1,33,True,True,True,True,True,True,True,True,True
+167,47,Beginner,Strength,Outdoor,2,3,45,0,0,38,True,True,True,True,True,True,True,True,True
+168,20,Intermediate,General Fitness,Outdoor,3,4,90,0,1,66,True,True,True,True,True,True,True,True,True
+169,67,Beginner,Muscle Gain,Outdoor,3,4,60,0,0,64,True,True,True,True,True,True,True,True,True
+170,49,Intermediate,Strength,Home,3,4,90,1,0,54,True,True,True,True,True,True,True,True,True
+171,24,Intermediate,Muscle Gain,Gym,11,4,60,0,0,53,True,True,True,True,True,True,True,True,True
+172,73,Intermediate,General Fitness,Home,4,6,75,1,1,98,True,True,True,True,True,True,True,True,True
+173,41,Advanced,Weight Loss,Outdoor,0,2,45,0,0,22,True,True,True,True,True,True,True,True,True
+174,41,Advanced,Strength,Outdoor,3,6,30,0,0,56,True,True,True,True,True,True,True,True,True
+175,41,Beginner,Strength,Gym,11,4,60,0,1,57,True,True,True,True,True,True,True,True,True
+176,42,Advanced,Muscle Gain,Gym,14,4,60,2,0,52,True,True,True,True,True,True,True,True,True
+177,49,Beginner,Weight Loss,Home,1,2,45,1,0,26,True,True,True,True,True,True,True,True,True
+178,79,Advanced,General Fitness,Home,1,4,30,1,0,43,True,True,True,True,True,True,True,True,True
+179,58,Beginner,Weight Loss,Outdoor,2,4,90,2,0,68,True,True,True,True,True,True,True,True,True
+180,19,Intermediate,General Fitness,Gym,13,6,90,0,0,98,True,True,True,True,True,True,True,True,True
+181,64,Intermediate,Strength,Home,4,6,75,1,0,73,True,True,True,True,True,True,True,True,True
+182,46,Beginner,Strength,Outdoor,0,6,60,0,0,88,True,True,True,True,True,True,True,True,True
+183,71,Intermediate,Muscle Gain,Outdoor,4,6,45,2,0,67,True,True,True,True,True,True,True,True,True
+184,78,Beginner,General Fitness,Gym,13,2,60,2,0,33,True,True,True,True,True,True,True,True,True
+185,59,Beginner,Weight Loss,Outdoor,4,6,90,2,1,102,True,True,True,True,True,True,True,True,True
+186,23,Advanced,Muscle Gain,Gym,12,6,60,0,0,79,True,True,True,True,True,True,True,True,True
+187,36,Advanced,General Fitness,Gym,11,5,45,1,0,69,True,True,True,True,True,True,True,True,True
+188,44,Intermediate,Strength,Home,2,5,45,2,1,52,True,True,True,True,True,True,True,True,True
+189,73,Intermediate,General Fitness,Outdoor,1,5,45,2,0,66,True,True,True,True,True,True,True,True,True
+190,27,Intermediate,Muscle Gain,Outdoor,4,2,60,0,0,26,True,True,True,True,True,True,True,True,True
+191,66,Intermediate,Weight Loss,Outdoor,3,5,90,2,0,75,True,True,True,True,True,True,True,True,True
+192,47,Intermediate,Weight Loss,Home,2,3,90,0,0,46,True,True,True,True,True,True,True,True,True
+193,71,Beginner,Strength,Gym,14,4,90,1,0,65,True,True,True,True,True,True,True,True,True
+194,20,Advanced,Strength,Gym,11,2,90,1,0,26,True,True,True,True,True,True,True,True,True
+195,66,Beginner,General Fitness,Gym,12,6,90,0,0,100,True,True,True,True,True,True,True,True,True
+196,39,Advanced,General Fitness,Gym,14,3,45,1,0,42,True,True,True,True,True,True,True,True,True
+197,69,Beginner,Strength,Outdoor,3,6,75,0,0,94,True,True,True,True,True,True,True,True,True
+198,65,Advanced,General Fitness,Outdoor,4,6,60,0,0,93,True,True,True,True,True,True,True,True,True
+199,39,Intermediate,Muscle Gain,Outdoor,4,5,90,1,1,82,True,True,True,True,True,True,True,True,True
+200,59,Intermediate,Weight Loss,Outdoor,0,2,90,2,0,30,True,True,True,True,True,True,True,True,True
+201,25,Intermediate,Weight Loss,Gym,11,2,75,0,0,27,True,True,True,True,True,True,True,True,True
+202,67,Advanced,Strength,Home,1,2,45,2,0,20,True,True,True,True,True,True,True,True,True
+203,29,Advanced,Strength,Gym,12,6,60,2,0,67,True,True,True,True,True,True,True,True,True
+204,37,Advanced,Weight Loss,Home,2,4,60,0,0,49,True,True,True,True,True,True,True,True,True
+205,64,Advanced,General Fitness,Gym,11,4,30,2,0,44,True,True,True,True,True,True,True,True,True
+206,63,Advanced,Muscle Gain,Outdoor,4,4,75,1,0,58,True,True,True,True,True,True,True,True,True
+207,35,Advanced,Weight Loss,Home,3,2,90,1,0,31,True,True,True,True,True,True,True,True,True
+208,32,Intermediate,Weight Loss,Outdoor,1,2,30,0,0,20,True,True,True,True,True,True,True,True,True
+209,28,Advanced,Strength,Home,3,5,75,0,0,59,True,True,True,True,True,True,True,True,True
+210,23,Beginner,Weight Loss,Gym,12,6,30,2,0,60,True,True,True,True,True,True,True,True,True
+211,77,Intermediate,General Fitness,Home,1,2,30,1,0,22,True,True,True,True,True,True,True,True,True
+212,74,Intermediate,Weight Loss,Outdoor,4,6,75,2,0,78,True,True,True,True,True,True,True,True,True
+213,59,Advanced,General Fitness,Gym,14,3,30,1,0,33,True,True,True,True,True,True,True,True,True
+214,58,Intermediate,Strength,Home,2,5,90,0,0,66,True,True,True,True,True,True,True,True,True
+215,33,Beginner,Muscle Gain,Gym,11,4,75,0,0,66,True,True,True,True,True,True,True,True,True
+216,34,Advanced,General Fitness,Home,2,3,30,2,0,33,True,True,True,True,True,True,True,True,True
+217,74,Intermediate,General Fitness,Gym,11,2,60,2,0,32,True,True,True,True,True,True,True,True,True
+218,65,Intermediate,General Fitness,Outdoor,1,5,90,0,1,82,True,True,True,True,True,True,True,True,True
+219,73,Advanced,Muscle Gain,Outdoor,1,6,75,0,0,84,True,True,True,True,True,True,True,True,True
+220,75,Beginner,Weight Loss,Outdoor,2,6,90,0,0,102,True,True,True,True,True,True,True,True,True
+221,63,Intermediate,Strength,Gym,12,2,90,1,0,26,True,True,True,True,True,True,True,True,True
+222,47,Intermediate,General Fitness,Gym,11,2,75,1,1,32,True,True,True,True,True,True,True,True,True
+223,62,Beginner,Muscle Gain,Gym,13,6,30,0,0,68,True,True,True,True,True,True,True,True,True
+224,26,Intermediate,Strength,Home,0,4,75,1,1,50,True,True,True,True,True,True,True,True,True
+225,40,Intermediate,Muscle Gain,Home,3,3,90,2,0,37,True,True,True,True,True,True,True,True,True
+226,19,Intermediate,General Fitness,Outdoor,1,5,90,0,1,82,True,True,True,True,True,True,True,True,True
+227,30,Advanced,Muscle Gain,Outdoor,3,2,75,1,1,30,True,True,True,True,True,True,True,True,True
+228,46,Intermediate,Muscle Gain,Gym,13,3,30,0,0,30,True,True,True,True,True,True,True,True,True
+229,21,Beginner,Weight Loss,Home,1,6,60,0,0,88,True,True,True,True,True,True,True,True,True
+230,27,Intermediate,Weight Loss,Outdoor,4,5,60,1,0,65,True,True,True,True,True,True,True,True,True
+231,21,Intermediate,General Fitness,Gym,13,5,90,2,0,82,True,True,True,True,True,True,True,True,True
+232,48,Advanced,Weight Loss,Outdoor,3,3,60,1,0,39,True,True,True,True,True,True,True,True,True
+233,42,Intermediate,Weight Loss,Gym,11,4,45,1,0,44,True,True,True,True,True,True,True,True,True
+234,52,Intermediate,Weight Loss,Outdoor,0,2,60,1,0,24,True,True,True,True,True,True,True,True,True
+235,31,Intermediate,Strength,Outdoor,4,3,60,2,0,32,True,True,True,True,True,True,True,True,True
+236,66,Advanced,Strength,Gym,13,3,90,2,0,39,True,True,True,True,True,True,True,True,True
+237,59,Intermediate,General Fitness,Gym,11,4,60,1,0,64,True,True,True,True,True,True,True,True,True
+238,76,Intermediate,Weight Loss,Outdoor,3,4,60,1,0,48,True,True,True,True,True,True,True,True,True
+239,77,Beginner,Strength,Gym,13,4,45,0,0,49,True,True,True,True,True,True,True,True,True
+240,53,Advanced,General Fitness,Home,1,4,75,2,0,59,True,True,True,True,True,True,True,True,True
+241,52,Advanced,Strength,Outdoor,3,3,90,1,1,39,True,True,True,True,True,True,True,True,True
+242,21,Advanced,Muscle Gain,Gym,14,5,45,0,0,58,True,True,True,True,True,True,True,True,True
+243,50,Advanced,Strength,Gym,14,4,30,2,1,37,True,True,True,True,True,True,True,True,True
+244,18,Advanced,Muscle Gain,Outdoor,4,6,60,0,0,76,True,True,True,True,True,True,True,True,True
+245,45,Advanced,Weight Loss,Home,0,2,30,2,0,20,True,True,True,True,True,True,True,True,True
+246,40,Intermediate,General Fitness,Gym,13,5,30,2,0,56,True,True,True,True,True,True,True,True,True
+247,72,Intermediate,Muscle Gain,Home,3,2,30,0,0,20,True,True,True,True,True,True,True,True,True
+248,23,Advanced,Strength,Home,3,5,60,2,0,57,True,True,True,True,True,True,True,True,True
+249,62,Beginner,Strength,Gym,14,4,30,0,0,41,True,True,True,True,True,True,True,True,True
+250,72,Advanced,General Fitness,Outdoor,2,2,45,2,1,26,True,True,True,True,True,True,True,True,True
+251,72,Intermediate,Strength,Gym,11,6,60,2,0,67,True,True,True,True,True,True,True,True,True
+252,65,Intermediate,General Fitness,Outdoor,1,2,30,2,1,22,True,True,True,True,True,True,True,True,True
+253,79,Advanced,Strength,Gym,14,4,30,1,0,37,True,True,True,True,True,True,True,True,True
+254,29,Intermediate,Strength,Home,3,2,90,2,0,26,True,True,True,True,True,True,True,True,True
+255,63,Intermediate,Weight Loss,Gym,14,5,60,0,1,60,True,True,True,True,True,True,True,True,True
+256,41,Beginner,General Fitness,Gym,14,2,45,0,0,33,True,True,True,True,True,True,True,True,True
+257,23,Advanced,General Fitness,Gym,11,6,30,2,1,67,True,True,True,True,True,True,True,True,True
+258,67,Advanced,Muscle Gain,Outdoor,2,6,45,0,0,67,True,True,True,True,True,True,True,True,True
+259,37,Beginner,General Fitness,Outdoor,1,5,45,1,1,83,True,True,True,True,True,True,True,True,True
+260,34,Advanced,Weight Loss,Gym,11,5,90,1,1,80,True,True,True,True,True,True,True,True,True
+261,71,Intermediate,Strength,Gym,11,4,75,0,0,49,True,True,True,True,True,True,True,True,True
+262,29,Advanced,Strength,Home,4,4,60,2,0,45,True,True,True,True,True,True,True,True,True
+263,68,Advanced,Strength,Outdoor,3,4,30,1,0,37,True,True,True,True,True,True,True,True,True
+264,47,Advanced,Weight Loss,Gym,13,5,60,2,0,65,True,True,True,True,True,True,True,True,True
+265,60,Beginner,Weight Loss,Gym,11,5,75,2,0,85,True,True,True,True,True,True,True,True,True
+266,62,Intermediate,Strength,Home,4,6,30,2,0,56,True,True,True,True,True,True,True,True,True
+267,28,Intermediate,Muscle Gain,Outdoor,4,6,75,0,0,92,True,True,True,True,True,True,True,True,True
+268,50,Intermediate,Weight Loss,Home,0,5,60,0,0,60,True,True,True,True,True,True,True,True,True
+269,44,Intermediate,Muscle Gain,Home,4,2,45,0,1,24,True,True,True,True,True,True,True,True,True
+270,48,Intermediate,Muscle Gain,Home,2,5,75,0,0,75,True,True,True,True,True,True,True,True,True
+271,39,Advanced,Muscle Gain,Gym,12,3,45,2,1,35,True,True,True,True,True,True,True,True,True
+272,32,Advanced,Strength,Gym,13,3,45,2,0,30,True,True,True,True,True,True,True,True,True
+273,55,Advanced,Strength,Outdoor,3,5,30,2,1,47,True,True,True,True,True,True,True,True,True
+274,54,Intermediate,Muscle Gain,Gym,13,6,45,2,0,67,True,True,True,True,True,True,True,True,True
+275,49,Advanced,General Fitness,Home,1,6,75,0,0,91,True,True,True,True,True,True,True,True,True
+276,63,Beginner,General Fitness,Home,4,6,90,2,0,100,True,True,True,True,True,True,True,True,True
+277,29,Intermediate,General Fitness,Outdoor,1,3,90,0,0,49,True,True,True,True,True,True,True,True,True
+278,62,Intermediate,Weight Loss,Home,4,6,45,0,0,66,True,True,True,True,True,True,True,True,True
+279,21,Beginner,General Fitness,Home,1,2,75,1,0,33,True,True,True,True,True,True,True,True,True
+280,44,Beginner,Strength,Gym,11,5,45,1,0,63,True,True,True,True,True,True,True,True,True
+281,32,Advanced,General Fitness,Outdoor,0,3,75,0,1,48,True,True,True,True,True,True,True,True,True
+282,52,Advanced,General Fitness,Outdoor,3,6,30,2,0,66,True,True,True,True,True,True,True,True,True
+283,20,Beginner,Strength,Home,4,4,60,0,0,58,True,True,True,True,True,True,True,True,True
+284,55,Beginner,General Fitness,Home,0,6,75,0,0,100,True,True,True,True,True,True,True,True,True
+285,21,Advanced,General Fitness,Outdoor,1,6,60,0,0,91,True,True,True,True,True,True,True,True,True
+286,35,Beginner,Muscle Gain,Outdoor,1,3,75,2,0,50,True,True,True,True,True,True,True,True,True
+287,38,Beginner,Weight Loss,Home,1,5,75,0,1,85,True,True,True,True,True,True,True,True,True
+288,68,Advanced,Muscle Gain,Outdoor,2,5,90,1,1,78,True,True,True,True,True,True,True,True,True
+289,67,Beginner,Muscle Gain,Home,2,5,60,1,1,79,True,True,True,True,True,True,True,True,True
+290,36,Beginner,General Fitness,Outdoor,3,6,90,1,0,100,True,True,True,True,True,True,True,True,True
+291,68,Beginner,Strength,Outdoor,3,2,30,0,1,20,True,True,True,True,True,True,True,True,True
+292,59,Beginner,General Fitness,Home,3,3,60,2,1,50,True,True,True,True,True,True,True,True,True
+293,28,Advanced,Muscle Gain,Outdoor,2,5,60,1,0,63,True,True,True,True,True,True,True,True,True
+294,18,Beginner,Weight Loss,Outdoor,1,5,30,2,0,50,True,True,True,True,True,True,True,True,True
+295,62,Advanced,General Fitness,Outdoor,1,2,75,2,1,32,True,True,True,True,True,True,True,True,True
+296,24,Beginner,General Fitness,Gym,11,4,60,0,0,66,True,True,True,True,True,True,True,True,True
+297,54,Intermediate,Muscle Gain,Home,1,6,45,2,1,67,True,True,True,True,True,True,True,True,True
+298,57,Beginner,Strength,Home,1,3,30,2,0,31,True,True,True,True,True,True,True,True,True
+299,79,Beginner,Strength,Gym,14,4,45,2,0,49,True,True,True,True,True,True,True,True,True
+300,64,Beginner,General Fitness,Home,0,2,60,0,0,33,True,True,True,True,True,True,True,True,True
+301,75,Beginner,Weight Loss,Outdoor,4,5,75,1,1,84,True,True,True,True,True,True,True,True,True
+302,41,Advanced,General Fitness,Gym,11,3,75,2,0,48,True,True,True,True,True,True,True,True,True
+303,67,Beginner,Muscle Gain,Home,2,2,90,0,0,33,True,True,True,True,True,True,True,True,True
+304,50,Intermediate,General Fitness,Gym,12,6,75,0,0,98,True,True,True,True,True,True,True,True,True
+305,23,Beginner,General Fitness,Outdoor,3,2,90,2,1,33,True,True,True,True,True,True,True,True,True
+306,61,Advanced,Muscle Gain,Gym,12,4,75,2,0,58,True,True,True,True,True,True,True,True,True
+307,25,Beginner,Strength,Gym,14,6,90,0,0,100,True,True,True,True,True,True,True,True,True
+308,18,Advanced,Weight Loss,Home,1,5,60,0,1,62,True,True,True,True,True,True,True,True,True
+309,35,Intermediate,Muscle Gain,Outdoor,2,2,60,0,0,26,True,True,True,True,True,True,True,True,True
+310,50,Advanced,General Fitness,Home,4,2,75,2,0,32,True,True,True,True,True,True,True,True,True
+311,64,Beginner,Muscle Gain,Gym,12,3,90,0,0,50,True,True,True,True,True,True,True,True,True
+312,42,Advanced,Weight Loss,Gym,14,3,30,0,0,30,True,True,True,True,True,True,True,True,True
+313,35,Beginner,Muscle Gain,Outdoor,3,6,60,1,0,99,True,True,True,True,True,True,True,True,True
+314,80,Intermediate,Muscle Gain,Outdoor,0,5,30,0,0,50,True,True,True,True,True,True,True,True,True
+315,30,Advanced,General Fitness,Home,2,6,60,2,1,91,True,True,True,True,True,True,True,True,True
+316,67,Beginner,Weight Loss,Outdoor,1,6,45,1,0,72,True,True,True,True,True,True,True,True,True
+317,74,Advanced,Muscle Gain,Gym,11,4,30,1,0,40,True,True,True,True,True,True,True,True,True
+318,79,Beginner,Muscle Gain,Home,2,3,60,2,0,48,True,True,True,True,True,True,True,True,True
+319,41,Beginner,Strength,Gym,13,2,90,2,0,33,True,True,True,True,True,True,True,True,True
+320,21,Intermediate,Strength,Outdoor,1,3,45,1,0,31,True,True,True,True,True,True,True,True,True
+321,38,Beginner,Strength,Home,2,4,45,2,0,50,True,True,True,True,True,True,True,True,True
+322,28,Intermediate,Strength,Gym,13,5,60,2,1,57,True,True,True,True,True,True,True,True,True
+323,72,Advanced,Muscle Gain,Gym,12,2,45,1,0,22,True,True,True,True,True,True,True,True,True
+324,40,Advanced,Strength,Home,4,6,30,0,0,56,True,True,True,True,True,True,True,True,True
+325,46,Beginner,Weight Loss,Home,2,2,75,0,0,34,True,True,True,True,True,True,True,True,True
+326,80,Intermediate,Weight Loss,Gym,14,3,45,0,0,33,True,True,True,True,True,True,True,True,True
+327,70,Beginner,Muscle Gain,Home,0,2,30,2,0,22,True,True,True,True,True,True,True,True,True
+328,47,Intermediate,Muscle Gain,Outdoor,3,3,90,1,1,39,True,True,True,True,True,True,True,True,True
+329,31,Intermediate,Weight Loss,Outdoor,3,4,60,2,1,52,True,True,True,True,True,True,True,True,True
+330,59,Advanced,General Fitness,Gym,14,5,75,2,0,82,True,True,True,True,True,True,True,True,True
+331,44,Advanced,Weight Loss,Home,0,6,45,0,0,65,True,True,True,True,True,True,True,True,True
+332,48,Advanced,Strength,Outdoor,0,4,90,1,0,53,True,True,True,True,True,True,True,True,True
+333,75,Advanced,General Fitness,Home,3,2,75,1,0,32,True,True,True,True,True,True,True,True,True
+334,70,Intermediate,Muscle Gain,Home,4,3,90,2,0,47,True,True,True,True,True,True,True,True,True
+335,65,Advanced,General Fitness,Home,1,6,30,0,0,66,True,True,True,True,True,True,True,True,True
+336,71,Beginner,Strength,Outdoor,2,6,60,0,0,84,True,True,True,True,True,True,True,True,True
+337,32,Beginner,Muscle Gain,Home,0,6,75,0,0,100,True,True,True,True,True,True,True,True,True
+338,72,Beginner,General Fitness,Home,4,2,30,2,0,27,True,True,True,True,True,True,True,True,True
+339,41,Advanced,Muscle Gain,Outdoor,1,4,75,0,0,55,True,True,True,True,True,True,True,True,True
+340,45,Advanced,Strength,Gym,12,4,45,0,0,40,True,True,True,True,True,True,True,True,True
+341,37,Advanced,General Fitness,Outdoor,4,3,45,2,1,42,True,True,True,True,True,True,True,True,True
+342,76,Intermediate,Weight Loss,Gym,11,6,30,0,0,60,True,True,True,True,True,True,True,True,True
+343,28,Beginner,Muscle Gain,Gym,12,4,75,0,0,66,True,True,True,True,True,True,True,True,True
+344,68,Intermediate,Muscle Gain,Home,1,2,30,2,0,20,True,True,True,True,True,True,True,True,True
+345,24,Beginner,Strength,Home,3,6,45,1,0,75,True,True,True,True,True,True,True,True,True
+346,34,Beginner,Muscle Gain,Home,0,2,60,0,1,33,True,True,True,True,True,True,True,True,True
+347,80,Advanced,Muscle Gain,Home,1,4,90,0,0,58,True,True,True,True,True,True,True,True,True
+348,56,Beginner,Strength,Home,0,3,30,1,0,31,True,True,True,True,True,True,True,True,True
+349,77,Beginner,General Fitness,Home,1,4,60,1,0,66,True,True,True,True,True,True,True,True,True
+350,49,Beginner,Weight Loss,Gym,14,2,60,1,0,29,True,True,True,True,True,True,True,True,True
+351,56,Beginner,Strength,Home,0,3,30,1,0,31,True,True,True,True,True,True,True,True,True
+352,25,Intermediate,General Fitness,Gym,13,5,75,1,0,82,True,True,True,True,True,True,True,True,True
+353,74,Intermediate,Strength,Outdoor,2,4,45,2,1,41,True,True,True,True,True,True,True,True,True
+354,54,Beginner,Muscle Gain,Gym,12,3,30,1,0,34,True,True,True,True,True,True,True,True,True
+355,53,Intermediate,Muscle Gain,Outdoor,2,5,90,1,0,80,True,True,True,True,True,True,True,True,True
+356,72,Advanced,Muscle Gain,Outdoor,3,6,90,1,0,91,True,True,True,True,True,True,True,True,True
+357,26,Advanced,Muscle Gain,Outdoor,4,5,30,0,0,51,True,True,True,True,True,True,True,True,True
+358,34,Intermediate,General Fitness,Home,1,2,30,2,0,22,True,True,True,True,True,True,True,True,True
+359,18,Beginner,Strength,Outdoor,3,2,75,2,0,32,True,True,True,True,True,True,True,True,True
+360,68,Intermediate,General Fitness,Gym,14,6,60,0,0,96,True,True,True,True,True,True,True,True,True
+361,35,Advanced,Strength,Home,3,3,90,2,1,39,True,True,True,True,True,True,True,True,True
+362,48,Intermediate,General Fitness,Outdoor,3,4,30,2,1,45,True,True,True,True,True,True,True,True,True
+363,73,Advanced,Weight Loss,Home,2,3,60,2,1,36,True,True,True,True,True,True,True,True,True
+364,30,Advanced,Strength,Home,2,3,75,1,0,36,True,True,True,True,True,True,True,True,True
+365,50,Advanced,Strength,Home,4,3,90,0,0,39,True,True,True,True,True,True,True,True,True
+366,20,Advanced,Strength,Gym,13,2,60,0,1,22,True,True,True,True,True,True,True,True,True
+367,25,Intermediate,Muscle Gain,Gym,12,3,60,2,0,39,True,True,True,True,True,True,True,True,True
+368,71,Beginner,General Fitness,Outdoor,3,2,60,2,0,33,True,True,True,True,True,True,True,True,True
+369,79,Advanced,Weight Loss,Home,0,3,45,0,0,33,True,True,True,True,True,True,True,True,True
+370,79,Advanced,Muscle Gain,Gym,12,5,45,2,0,56,True,True,True,True,True,True,True,True,True
+371,78,Intermediate,General Fitness,Gym,14,4,75,0,0,66,True,True,True,True,True,True,True,True,True
+372,57,Beginner,Strength,Home,3,6,30,1,0,62,True,True,True,True,True,True,True,True,True
+373,61,Intermediate,Muscle Gain,Outdoor,2,5,30,2,0,50,True,True,True,True,True,True,True,True,True
+374,75,Advanced,General Fitness,Home,2,3,45,1,0,39,True,True,True,True,True,True,True,True,True
+375,61,Intermediate,Weight Loss,Gym,14,2,75,2,0,26,True,True,True,True,True,True,True,True,True
+376,54,Advanced,Weight Loss,Home,3,4,45,0,0,44,True,True,True,True,True,True,True,True,True
+377,60,Intermediate,Weight Loss,Outdoor,3,4,30,1,1,40,True,True,True,True,True,True,True,True,True
+378,78,Intermediate,General Fitness,Gym,12,2,45,2,0,26,True,True,True,True,True,True,True,True,True
+379,36,Beginner,Strength,Gym,12,2,75,1,0,33,True,True,True,True,True,True,True,True,True
+380,61,Intermediate,Strength,Outdoor,4,6,60,0,1,67,True,True,True,True,True,True,True,True,True
+381,54,Advanced,Strength,Gym,13,3,60,0,0,33,True,True,True,True,True,True,True,True,True
+382,29,Intermediate,General Fitness,Gym,14,2,30,1,0,22,True,True,True,True,True,True,True,True,True
+383,49,Intermediate,Muscle Gain,Home,1,3,90,0,0,48,True,True,True,True,True,True,True,True,True
+384,30,Advanced,General Fitness,Outdoor,3,2,60,1,1,32,True,True,True,True,True,True,True,True,True
+385,33,Beginner,Weight Loss,Gym,14,4,60,2,0,58,True,True,True,True,True,True,True,True,True
+386,37,Advanced,General Fitness,Gym,11,5,90,0,0,82,True,True,True,True,True,True,True,True,True
+387,49,Intermediate,General Fitness,Outdoor,2,3,45,0,0,42,True,True,True,True,True,True,True,True,True
+388,19,Advanced,Weight Loss,Gym,13,2,60,2,0,26,True,True,True,True,True,True,True,True,True
+389,67,Advanced,Muscle Gain,Outdoor,0,6,30,1,0,60,True,True,True,True,True,True,True,True,True
+390,46,Intermediate,Strength,Gym,14,2,90,0,1,26,True,True,True,True,True,True,True,True,True
+391,37,Intermediate,Strength,Home,1,2,90,2,0,26,True,True,True,True,True,True,True,True,True
+392,36,Beginner,Muscle Gain,Outdoor,4,2,75,2,0,33,True,True,True,True,True,True,True,True,True
+393,30,Beginner,General Fitness,Outdoor,1,5,60,1,0,83,True,True,True,True,True,True,True,True,True
+394,60,Advanced,Muscle Gain,Gym,11,2,90,1,1,32,True,True,True,True,True,True,True,True,True
+395,24,Intermediate,General Fitness,Home,1,3,75,2,0,49,True,True,True,True,True,True,True,True,True
+396,69,Beginner,General Fitness,Home,3,5,30,0,0,66,True,True,True,True,True,True,True,True,True
+397,39,Intermediate,General Fitness,Gym,14,5,90,0,0,82,True,True,True,True,True,True,True,True,True
+398,25,Intermediate,Strength,Outdoor,0,5,75,1,0,62,True,True,True,True,True,True,True,True,True
+399,64,Intermediate,Muscle Gain,Home,3,3,30,0,1,30,True,True,True,True,True,True,True,True,True
+400,67,Advanced,General Fitness,Outdoor,3,6,30,1,0,66,True,True,True,True,True,True,True,True,True
+401,46,Advanced,Muscle Gain,Outdoor,1,2,60,1,0,26,True,True,True,True,True,True,True,True,True
+402,67,Advanced,Weight Loss,Home,0,4,90,2,0,55,True,True,True,True,True,True,True,True,True
+403,59,Advanced,Strength,Outdoor,4,3,90,1,0,39,True,True,True,True,True,True,True,True,True
+404,72,Beginner,Strength,Gym,14,5,45,2,1,61,True,True,True,True,True,True,True,True,True
+405,53,Beginner,Strength,Home,2,5,45,1,0,61,True,True,True,True,True,True,True,True,True
+406,38,Beginner,Muscle Gain,Home,3,5,30,0,0,56,True,True,True,True,True,True,True,True,True
+407,56,Beginner,General Fitness,Home,3,6,90,0,1,100,True,True,True,True,True,True,True,True,True
+408,53,Beginner,Strength,Outdoor,3,4,75,0,0,63,True,True,True,True,True,True,True,True,True
+409,79,Intermediate,General Fitness,Gym,13,6,90,1,0,98,True,True,True,True,True,True,True,True,True
+410,26,Advanced,Strength,Outdoor,0,2,60,0,1,22,True,True,True,True,True,True,True,True,True
+411,68,Intermediate,Weight Loss,Gym,13,4,30,1,0,40,True,True,True,True,True,True,True,True,True
+412,79,Advanced,Weight Loss,Gym,14,5,30,1,0,50,True,True,True,True,True,True,True,True,True
+413,55,Advanced,Strength,Outdoor,0,6,45,2,0,61,True,True,True,True,True,True,True,True,True
+414,56,Intermediate,General Fitness,Outdoor,1,6,75,0,0,98,True,True,True,True,True,True,True,True,True
+415,46,Advanced,Weight Loss,Outdoor,1,3,75,1,0,42,True,True,True,True,True,True,True,True,True
+416,58,Advanced,Weight Loss,Outdoor,4,3,45,2,0,33,True,True,True,True,True,True,True,True,True
+417,59,Advanced,Weight Loss,Outdoor,2,6,90,2,0,87,True,True,True,True,True,True,True,True,True
+418,54,Intermediate,Strength,Outdoor,2,6,60,1,0,67,True,True,True,True,True,True,True,True,True
+419,60,Beginner,Muscle Gain,Gym,14,3,60,0,1,48,True,True,True,True,True,True,True,True,True
+420,66,Beginner,Muscle Gain,Home,2,4,75,2,0,66,True,True,True,True,True,True,True,True,True
+421,68,Intermediate,General Fitness,Outdoor,4,2,75,2,0,32,True,True,True,True,True,True,True,True,True
+422,57,Advanced,Strength,Home,2,3,60,0,0,33,True,True,True,True,True,True,True,True,True
+423,61,Advanced,Muscle Gain,Outdoor,4,3,45,1,1,33,True,True,True,True,True,True,True,True,True
+424,53,Advanced,General Fitness,Outdoor,0,3,45,1,0,35,True,True,True,True,True,True,True,True,True
+425,27,Advanced,Muscle Gain,Home,0,3,60,1,0,39,True,True,True,True,True,True,True,True,True
+426,68,Beginner,General Fitness,Gym,12,6,45,2,0,98,True,True,True,True,True,True,True,True,True
+427,52,Beginner,Strength,Outdoor,0,2,60,2,0,28,True,True,True,True,True,True,True,True,True
+428,57,Beginner,Strength,Gym,12,6,30,1,0,62,True,True,True,True,True,True,True,True,True
+429,33,Beginner,Muscle Gain,Outdoor,2,4,75,2,0,66,True,True,True,True,True,True,True,True,True
+430,70,Intermediate,General Fitness,Home,2,6,90,1,0,80,True,True,True,True,True,True,True,True,True
+431,38,Advanced,Muscle Gain,Home,0,2,45,1,0,24,True,True,True,True,True,True,True,True,True
+432,58,Beginner,Weight Loss,Outdoor,0,5,30,2,0,50,True,True,True,True,True,True,True,True,True
+433,63,Beginner,General Fitness,Outdoor,3,2,30,2,1,26,True,True,True,True,True,True,True,True,True
+434,70,Intermediate,Weight Loss,Gym,13,4,75,1,1,52,True,True,True,True,True,True,True,True,True
+435,18,Advanced,Muscle Gain,Home,3,6,30,1,1,61,True,True,True,True,True,True,True,True,True
+436,56,Intermediate,Muscle Gain,Gym,12,4,75,1,0,57,True,True,True,True,True,True,True,True,True
+437,26,Advanced,Strength,Home,0,6,60,1,0,66,True,True,True,True,True,True,True,True,True
+438,78,Beginner,Muscle Gain,Gym,12,6,90,2,0,100,True,True,True,True,True,True,True,True,True
+439,52,Advanced,Muscle Gain,Gym,14,4,45,0,0,44,True,True,True,True,True,True,True,True,True
+440,28,Intermediate,Weight Loss,Outdoor,2,3,90,2,0,48,True,True,True,True,True,True,True,True,True
+441,72,Advanced,Muscle Gain,Gym,14,6,75,0,0,88,True,True,True,True,True,True,True,True,True
+442,24,Intermediate,Weight Loss,Outdoor,0,6,75,1,1,83,True,True,True,True,True,True,True,True,True
+443,57,Intermediate,Muscle Gain,Home,1,3,60,2,1,36,True,True,True,True,True,True,True,True,True
+444,54,Beginner,General Fitness,Home,2,4,75,1,0,66,True,True,True,True,True,True,True,True,True
+445,45,Advanced,General Fitness,Gym,12,4,45,0,0,55,True,True,True,True,True,True,True,True,True
+446,49,Beginner,Muscle Gain,Outdoor,2,3,90,1,0,50,True,True,True,True,True,True,True,True,True
+447,58,Advanced,Muscle Gain,Home,1,2,30,0,0,20,True,True,True,True,True,True,True,True,True
+448,55,Intermediate,Weight Loss,Outdoor,0,2,90,2,0,30,True,True,True,True,True,True,True,True,True
+449,55,Advanced,General Fitness,Outdoor,4,3,75,1,0,48,True,True,True,True,True,True,True,True,True
+450,60,Advanced,Weight Loss,Outdoor,0,6,45,1,0,65,True,True,True,True,True,True,True,True,True
+451,27,Beginner,Strength,Gym,11,4,30,2,0,42,True,True,True,True,True,True,True,True,True
+452,60,Intermediate,Weight Loss,Home,1,6,60,1,0,69,True,True,True,True,True,True,True,True,True
+453,51,Advanced,General Fitness,Home,3,4,90,1,0,65,True,True,True,True,True,True,True,True,True
+454,59,Intermediate,Muscle Gain,Outdoor,1,6,60,2,0,79,True,True,True,True,True,True,True,True,True
+455,50,Beginner,Weight Loss,Gym,11,5,45,1,0,60,True,True,True,True,True,True,True,True,True
+456,63,Intermediate,Muscle Gain,Gym,12,3,75,0,0,43,True,True,True,True,True,True,True,True,True
+457,31,Beginner,Weight Loss,Outdoor,0,5,30,1,0,50,True,True,True,True,True,True,True,True,True
+458,50,Beginner,Muscle Gain,Gym,13,6,45,2,1,80,True,True,True,True,True,True,True,True,True
+459,58,Beginner,Muscle Gain,Gym,12,4,30,1,0,45,True,True,True,True,True,True,True,True,True
+460,55,Intermediate,Weight Loss,Home,4,6,90,1,1,90,True,True,True,True,True,True,True,True,True
+461,42,Beginner,Weight Loss,Gym,12,2,30,2,0,20,True,True,True,True,True,True,True,True,True
+462,57,Beginner,Muscle Gain,Outdoor,4,6,90,0,0,100,True,True,True,True,True,True,True,True,True
+463,78,Intermediate,Strength,Gym,11,6,75,2,1,73,True,True,True,True,True,True,True,True,True
+464,65,Intermediate,Muscle Gain,Gym,11,5,45,1,0,56,True,True,True,True,True,True,True,True,True
+465,52,Beginner,Strength,Home,1,4,45,0,0,49,True,True,True,True,True,True,True,True,True
+466,18,Intermediate,Strength,Outdoor,0,3,60,2,1,34,True,True,True,True,True,True,True,True,True
+467,34,Advanced,General Fitness,Home,0,6,75,0,0,91,True,True,True,True,True,True,True,True,True
+468,48,Advanced,Weight Loss,Home,4,4,90,1,0,62,True,True,True,True,True,True,True,True,True
+469,65,Intermediate,Weight Loss,Home,2,2,45,1,0,22,True,True,True,True,True,True,True,True,True
+470,39,Advanced,Muscle Gain,Outdoor,1,3,75,0,0,45,True,True,True,True,True,True,True,True,True
+471,45,Beginner,Muscle Gain,Gym,14,2,60,0,0,33,True,True,True,True,True,True,True,True,True
+472,77,Intermediate,Strength,Home,0,6,90,2,0,79,True,True,True,True,True,True,True,True,True
+473,72,Advanced,General Fitness,Outdoor,4,3,30,1,1,33,True,True,True,True,True,True,True,True,True
+474,59,Intermediate,Muscle Gain,Outdoor,4,3,30,2,0,30,True,True,True,True,True,True,True,True,True
+475,18,Intermediate,Muscle Gain,Home,2,2,90,1,0,32,True,True,True,True,True,True,True,True,True
+476,47,Intermediate,Strength,Outdoor,4,6,30,0,0,56,True,True,True,True,True,True,True,True,True
+477,78,Advanced,Muscle Gain,Gym,11,6,60,0,0,79,True,True,True,True,True,True,True,True,True
+478,33,Advanced,General Fitness,Outdoor,2,5,75,1,0,65,True,True,True,True,True,True,True,True,True
+479,32,Intermediate,Weight Loss,Gym,11,4,75,1,0,55,True,True,True,True,True,True,True,True,True
+480,65,Beginner,General Fitness,Outdoor,4,2,90,1,0,33,True,True,True,True,True,True,True,True,True
+481,65,Beginner,Weight Loss,Home,2,5,45,2,1,60,True,True,True,True,True,True,True,True,True
+482,71,Beginner,Weight Loss,Outdoor,1,6,60,1,0,84,True,True,True,True,True,True,True,True,True
+483,49,Intermediate,Muscle Gain,Gym,14,6,30,0,0,61,True,True,True,True,True,True,True,True,True
+484,76,Advanced,General Fitness,Home,4,5,45,1,0,63,True,True,True,True,True,True,True,True,True
+485,78,Intermediate,Muscle Gain,Gym,14,6,60,2,0,79,True,True,True,True,True,True,True,True,True
+486,38,Intermediate,Muscle Gain,Outdoor,1,2,45,0,0,24,True,True,True,True,True,True,True,True,True
+487,34,Beginner,Weight Loss,Outdoor,0,6,60,1,0,88,True,True,True,True,True,True,True,True,True
+488,44,Intermediate,General Fitness,Home,3,4,75,0,0,66,True,True,True,True,True,True,True,True,True
+489,70,Advanced,Muscle Gain,Home,1,4,45,0,0,43,True,True,True,True,True,True,True,True,True
+490,29,Advanced,Strength,Home,3,5,45,0,0,52,True,True,True,True,True,True,True,True,True
+491,21,Beginner,Strength,Outdoor,4,2,45,1,0,25,True,True,True,True,True,True,True,True,True
+492,34,Advanced,General Fitness,Gym,12,4,90,0,0,65,True,True,True,True,True,True,True,True,True
+493,79,Advanced,Weight Loss,Home,2,6,90,0,0,90,True,True,True,True,True,True,True,True,True
+494,67,Advanced,Strength,Outdoor,4,2,75,1,0,24,True,True,True,True,True,True,True,True,True
+495,44,Beginner,Strength,Home,3,2,30,2,0,21,True,True,True,True,True,True,True,True,True
+496,35,Intermediate,Strength,Home,1,4,75,1,0,50,True,True,True,True,True,True,True,True,True
+497,64,Beginner,Weight Loss,Outdoor,4,4,30,0,1,40,True,True,True,True,True,True,True,True,True
+498,67,Beginner,Strength,Gym,11,6,30,1,1,62,True,True,True,True,True,True,True,True,True
+499,36,Advanced,Strength,Home,4,3,45,1,0,30,True,True,True,True,True,True,True,True,True
+500,76,Advanced,General Fitness,Gym,14,5,75,0,0,82,True,True,True,True,True,True,True,True,True
+501,58,Intermediate,Strength,Home,4,6,90,0,0,79,True,True,True,True,True,True,True,True,True
+502,34,Beginner,Weight Loss,Home,3,4,30,1,0,40,True,True,True,True,True,True,True,True,True
+503,62,Beginner,Strength,Outdoor,1,5,60,1,0,69,True,True,True,True,True,True,True,True,True
+504,44,Beginner,Strength,Home,2,5,45,0,0,63,True,True,True,True,True,True,True,True,True
+505,33,Intermediate,General Fitness,Outdoor,3,4,90,1,0,66,True,True,True,True,True,True,True,True,True
+506,25,Intermediate,Strength,Home,1,6,75,0,1,74,True,True,True,True,True,True,True,True,True
+507,19,Intermediate,Weight Loss,Outdoor,4,2,60,0,0,26,True,True,True,True,True,True,True,True,True
+508,31,Intermediate,General Fitness,Gym,11,5,60,0,1,81,True,True,True,True,True,True,True,True,True
+509,78,Intermediate,Weight Loss,Home,3,2,60,1,0,24,True,True,True,True,True,True,True,True,True
+510,80,Beginner,Weight Loss,Gym,11,5,75,1,1,84,True,True,True,True,True,True,True,True,True
+511,24,Advanced,Weight Loss,Outdoor,0,5,75,0,0,65,True,True,True,True,True,True,True,True,True
+512,53,Advanced,Muscle Gain,Home,2,4,75,2,0,54,True,True,True,True,True,True,True,True,True
+513,80,Intermediate,Muscle Gain,Home,1,3,75,0,0,43,True,True,True,True,True,True,True,True,True
+514,68,Advanced,Weight Loss,Gym,13,2,30,1,1,20,True,True,True,True,True,True,True,True,True
+515,28,Intermediate,Strength,Outdoor,3,2,90,1,1,26,True,True,True,True,True,True,True,True,True
+516,62,Beginner,Muscle Gain,Outdoor,0,3,75,0,0,50,True,True,True,True,True,True,True,True,True
+517,42,Beginner,General Fitness,Home,4,3,60,2,1,50,True,True,True,True,True,True,True,True,True
+518,29,Intermediate,General Fitness,Home,3,4,75,2,1,66,True,True,True,True,True,True,True,True,True
+519,52,Advanced,General Fitness,Outdoor,4,5,30,1,0,55,True,True,True,True,True,True,True,True,True
+520,57,Advanced,Weight Loss,Outdoor,3,4,30,2,0,40,True,True,True,True,True,True,True,True,True
+521,57,Advanced,General Fitness,Outdoor,3,4,75,1,0,58,True,True,True,True,True,True,True,True,True
+522,20,Beginner,Weight Loss,Home,0,3,30,0,0,30,True,True,True,True,True,True,True,True,True
+523,60,Advanced,Strength,Gym,11,6,90,2,0,79,True,True,True,True,True,True,True,True,True
+524,18,Intermediate,Weight Loss,Outdoor,2,5,30,0,0,50,True,True,True,True,True,True,True,True,True
+525,74,Advanced,Strength,Outdoor,0,4,30,1,0,37,True,True,True,True,True,True,True,True,True
+526,51,Advanced,Muscle Gain,Home,4,2,45,0,0,22,True,True,True,True,True,True,True,True,True
+527,58,Intermediate,Weight Loss,Home,1,6,90,2,0,90,True,True,True,True,True,True,True,True,True
+528,47,Beginner,Strength,Outdoor,0,2,45,2,0,25,True,True,True,True,True,True,True,True,True
+529,46,Intermediate,General Fitness,Outdoor,3,4,90,0,0,66,True,True,True,True,True,True,True,True,True
+530,54,Advanced,Weight Loss,Home,3,5,90,2,0,73,True,True,True,True,True,True,True,True,True
+531,80,Advanced,General Fitness,Home,2,6,30,1,0,66,True,True,True,True,True,True,True,True,True
+532,19,Advanced,General Fitness,Gym,12,6,90,0,0,98,True,True,True,True,True,True,True,True,True
+533,41,Intermediate,Weight Loss,Outdoor,4,3,60,1,1,37,True,True,True,True,True,True,True,True,True
+534,48,Beginner,Weight Loss,Gym,11,5,90,0,0,85,True,True,True,True,True,True,True,True,True
+535,21,Intermediate,General Fitness,Outdoor,2,4,75,2,1,66,True,True,True,True,True,True,True,True,True
+536,18,Advanced,Strength,Gym,13,2,60,2,0,22,True,True,True,True,True,True,True,True,True
+537,32,Intermediate,Weight Loss,Gym,12,2,75,0,0,27,True,True,True,True,True,True,True,True,True
+538,26,Advanced,General Fitness,Outdoor,4,2,75,1,0,32,True,True,True,True,True,True,True,True,True
+539,43,Intermediate,Strength,Outdoor,0,3,45,2,0,31,True,True,True,True,True,True,True,True,True
+540,53,Intermediate,Weight Loss,Outdoor,1,3,30,1,0,30,True,True,True,True,True,True,True,True,True
+541,45,Intermediate,General Fitness,Home,2,4,45,0,0,56,True,True,True,True,True,True,True,True,True
+542,69,Intermediate,Strength,Home,4,6,45,1,0,61,True,True,True,True,True,True,True,True,True
+543,64,Beginner,Muscle Gain,Gym,13,2,30,2,1,22,True,True,True,True,True,True,True,True,True
+544,69,Intermediate,Muscle Gain,Outdoor,1,4,75,1,0,58,True,True,True,True,True,True,True,True,True
+545,51,Advanced,General Fitness,Gym,12,6,75,2,0,98,True,True,True,True,True,True,True,True,True
+546,55,Beginner,Muscle Gain,Outdoor,1,4,45,2,1,53,True,True,True,True,True,True,True,True,True
+547,47,Advanced,Muscle Gain,Home,1,2,75,2,0,30,True,True,True,True,True,True,True,True,True
+548,59,Advanced,Strength,Home,2,3,75,0,0,36,True,True,True,True,True,True,True,True,True
+549,52,Advanced,Muscle Gain,Outdoor,0,3,45,1,0,33,True,True,True,True,True,True,True,True,True
+550,43,Advanced,Weight Loss,Home,4,2,60,2,0,26,True,True,True,True,True,True,True,True,True
+551,21,Advanced,General Fitness,Home,2,5,30,0,0,55,True,True,True,True,True,True,True,True,True
+552,26,Advanced,Muscle Gain,Home,1,5,90,1,0,81,True,True,True,True,True,True,True,True,True
+553,80,Intermediate,General Fitness,Outdoor,1,6,60,0,1,96,True,True,True,True,True,True,True,True,True
+554,61,Advanced,Weight Loss,Outdoor,1,3,60,2,0,36,True,True,True,True,True,True,True,True,True
+555,22,Beginner,Muscle Gain,Outdoor,4,3,60,2,1,50,True,True,True,True,True,True,True,True,True
+556,79,Advanced,Strength,Outdoor,0,4,75,1,0,46,True,True,True,True,True,True,True,True,True
+557,19,Advanced,General Fitness,Outdoor,2,6,90,0,1,91,True,True,True,True,True,True,True,True,True
+558,62,Advanced,Strength,Gym,13,3,90,2,0,39,True,True,True,True,True,True,True,True,True
+559,30,Beginner,Weight Loss,Home,2,2,75,1,1,34,True,True,True,True,True,True,True,True,True
+560,29,Advanced,Strength,Home,3,6,75,0,0,74,True,True,True,True,True,True,True,True,True
+561,42,Advanced,General Fitness,Home,3,5,90,0,0,82,True,True,True,True,True,True,True,True,True
+562,70,Advanced,Muscle Gain,Outdoor,4,3,90,2,0,48,True,True,True,True,True,True,True,True,True
+563,58,Intermediate,Muscle Gain,Home,0,3,60,2,0,39,True,True,True,True,True,True,True,True,True
+564,57,Intermediate,Muscle Gain,Home,2,6,45,1,0,67,True,True,True,True,True,True,True,True,True
+565,78,Intermediate,Weight Loss,Outdoor,3,5,75,0,0,65,True,True,True,True,True,True,True,True,True
+566,63,Intermediate,Weight Loss,Home,0,5,30,0,0,50,True,True,True,True,True,True,True,True,True
+567,63,Advanced,Strength,Home,1,4,30,2,1,37,True,True,True,True,True,True,True,True,True
+568,53,Intermediate,Strength,Outdoor,3,2,45,2,1,20,True,True,True,True,True,True,True,True,True
+569,21,Advanced,Strength,Outdoor,1,4,60,0,0,43,True,True,True,True,True,True,True,True,True
+570,30,Beginner,Muscle Gain,Home,2,6,60,0,1,99,True,True,True,True,True,True,True,True,True
+571,33,Intermediate,Weight Loss,Home,3,6,75,0,0,83,True,True,True,True,True,True,True,True,True
+572,35,Beginner,Weight Loss,Home,3,2,45,0,0,26,True,True,True,True,True,True,True,True,True
+573,56,Beginner,General Fitness,Gym,12,4,30,0,0,54,True,True,True,True,True,True,True,True,True
+574,62,Intermediate,Weight Loss,Gym,11,5,90,1,0,75,True,True,True,True,True,True,True,True,True
+575,42,Beginner,Muscle Gain,Gym,14,5,90,1,0,83,True,True,True,True,True,True,True,True,True
+576,51,Beginner,Weight Loss,Home,3,3,90,1,0,51,True,True,True,True,True,True,True,True,True
+577,77,Intermediate,General Fitness,Gym,14,5,90,1,0,82,True,True,True,True,True,True,True,True,True
+578,64,Advanced,Strength,Home,4,5,45,2,0,51,True,True,True,True,True,True,True,True,True
+579,68,Intermediate,Muscle Gain,Gym,12,3,90,0,0,47,True,True,True,True,True,True,True,True,True
+580,58,Advanced,Weight Loss,Home,0,2,45,1,0,22,True,True,True,True,True,True,True,True,True
+581,38,Intermediate,Muscle Gain,Home,2,2,60,1,0,26,True,True,True,True,True,True,True,True,True
+582,61,Advanced,Strength,Home,4,5,30,1,0,47,True,True,True,True,True,True,True,True,True
+583,68,Intermediate,Strength,Gym,11,2,90,2,0,26,True,True,True,True,True,True,True,True,True
+584,39,Intermediate,General Fitness,Outdoor,2,2,45,0,0,28,True,True,True,True,True,True,True,True,True
+585,56,Beginner,Strength,Gym,12,3,90,2,1,49,True,True,True,True,True,True,True,True,True
+586,74,Intermediate,Weight Loss,Home,2,4,75,1,1,52,True,True,True,True,True,True,True,True,True
+587,30,Beginner,Muscle Gain,Gym,12,5,90,1,1,83,True,True,True,True,True,True,True,True,True
+588,67,Advanced,General Fitness,Home,4,3,30,2,0,33,True,True,True,True,True,True,True,True,True
+589,63,Beginner,Muscle Gain,Outdoor,1,2,60,2,0,31,True,True,True,True,True,True,True,True,True
+590,60,Intermediate,General Fitness,Outdoor,4,2,90,0,0,32,True,True,True,True,True,True,True,True,True
+591,52,Intermediate,General Fitness,Outdoor,1,5,30,0,0,56,True,True,True,True,True,True,True,True,True
+592,53,Intermediate,Muscle Gain,Gym,13,3,90,0,0,47,True,True,True,True,True,True,True,True,True
+593,33,Advanced,Weight Loss,Outdoor,2,2,60,2,0,26,True,True,True,True,True,True,True,True,True
+594,24,Intermediate,Strength,Home,4,2,30,1,0,18,True,True,True,True,True,True,True,True,True
+595,71,Intermediate,Strength,Home,1,6,60,2,0,67,True,True,True,True,True,True,True,True,True
+596,80,Beginner,Strength,Home,1,6,45,2,0,74,True,True,True,True,True,True,True,True,True
+597,47,Beginner,Strength,Outdoor,3,3,45,2,0,38,True,True,True,True,True,True,True,True,True
+598,39,Beginner,General Fitness,Outdoor,2,5,75,0,0,83,True,True,True,True,True,True,True,True,True
+599,67,Beginner,General Fitness,Gym,11,6,90,1,1,100,True,True,True,True,True,True,True,True,True
+600,24,Intermediate,General Fitness,Outdoor,0,6,30,1,0,65,True,True,True,True,True,True,True,True,True
+601,28,Intermediate,Strength,Outdoor,3,5,30,0,0,47,True,True,True,True,True,True,True,True,True
+602,29,Beginner,Muscle Gain,Gym,11,6,75,1,0,100,True,True,True,True,True,True,True,True,True
+603,43,Advanced,Muscle Gain,Outdoor,4,6,30,1,0,61,True,True,True,True,True,True,True,True,True
+604,70,Beginner,Weight Loss,Outdoor,3,6,30,2,1,60,True,True,True,True,True,True,True,True,True
+605,54,Advanced,Strength,Outdoor,1,3,45,2,0,30,True,True,True,True,True,True,True,True,True
+606,77,Advanced,Strength,Home,2,4,30,2,0,37,True,True,True,True,True,True,True,True,True
+607,79,Intermediate,Muscle Gain,Gym,11,2,90,0,0,32,True,True,True,True,True,True,True,True,True
+608,43,Intermediate,General Fitness,Gym,12,5,75,0,0,82,True,True,True,True,True,True,True,True,True
+609,71,Intermediate,General Fitness,Home,4,5,45,0,0,65,True,True,True,True,True,True,True,True,True
+610,27,Beginner,Strength,Outdoor,1,5,45,0,0,63,True,True,True,True,True,True,True,True,True
+611,29,Advanced,Strength,Gym,11,6,75,2,0,73,True,True,True,True,True,True,True,True,True
+612,49,Intermediate,Weight Loss,Home,3,6,60,1,1,78,True,True,True,True,True,True,True,True,True
+613,55,Advanced,Strength,Outdoor,4,2,45,1,0,20,True,True,True,True,True,True,True,True,True
+614,57,Advanced,Muscle Gain,Outdoor,4,3,75,2,0,44,True,True,True,True,True,True,True,True,True
+615,55,Intermediate,General Fitness,Outdoor,0,6,30,2,0,67,True,True,True,True,True,True,True,True,True
+616,48,Intermediate,General Fitness,Outdoor,0,5,60,1,0,82,True,True,True,True,True,True,True,True,True
+617,37,Advanced,General Fitness,Home,1,2,75,2,0,32,True,True,True,True,True,True,True,True,True
+618,57,Beginner,Muscle Gain,Gym,14,4,75,2,0,66,True,True,True,True,True,True,True,True,True
+619,35,Advanced,General Fitness,Gym,14,4,30,1,1,44,True,True,True,True,True,True,True,True,True
+620,41,Intermediate,Weight Loss,Gym,13,4,45,2,0,44,True,True,True,True,True,True,True,True,True
+621,56,Intermediate,Weight Loss,Gym,14,5,75,1,0,65,True,True,True,True,True,True,True,True,True
+622,40,Beginner,Muscle Gain,Gym,11,4,30,0,0,45,True,True,True,True,True,True,True,True,True
+623,77,Intermediate,Weight Loss,Gym,11,5,75,1,0,65,True,True,True,True,True,True,True,True,True
+624,69,Advanced,Strength,Home,1,5,60,1,0,55,True,True,True,True,True,True,True,True,True
+625,40,Intermediate,Strength,Outdoor,0,6,60,0,0,68,True,True,True,True,True,True,True,True,True
+626,47,Advanced,Weight Loss,Home,2,6,45,1,0,68,True,True,True,True,True,True,True,True,True
+627,71,Beginner,Muscle Gain,Home,1,2,75,2,0,33,True,True,True,True,True,True,True,True,True
+628,64,Beginner,General Fitness,Outdoor,0,4,45,2,0,64,True,True,True,True,True,True,True,True,True
+629,75,Advanced,Weight Loss,Gym,14,6,30,0,0,60,True,True,True,True,True,True,True,True,True
+630,66,Intermediate,Weight Loss,Gym,14,2,45,2,0,22,True,True,True,True,True,True,True,True,True
+631,67,Beginner,Strength,Home,3,4,60,1,0,57,True,True,True,True,True,True,True,True,True
+632,21,Intermediate,General Fitness,Gym,12,4,45,1,0,56,True,True,True,True,True,True,True,True,True
+633,27,Advanced,Strength,Gym,11,3,90,0,0,39,True,True,True,True,True,True,True,True,True
+634,64,Intermediate,General Fitness,Gym,11,5,30,0,1,55,True,True,True,True,True,True,True,True,True
+635,27,Beginner,General Fitness,Gym,14,5,90,0,0,83,True,True,True,True,True,True,True,True,True
+636,22,Advanced,Weight Loss,Outdoor,3,2,75,2,0,28,True,True,True,True,True,True,True,True,True
+637,40,Beginner,General Fitness,Home,0,4,75,2,0,66,True,True,True,True,True,True,True,True,True
+638,39,Advanced,Muscle Gain,Outdoor,0,5,60,1,0,63,True,True,True,True,True,True,True,True,True
+639,37,Intermediate,Strength,Gym,13,2,60,0,0,22,True,True,True,True,True,True,True,True,True
+640,55,Beginner,Weight Loss,Gym,11,5,75,0,1,84,True,True,True,True,True,True,True,True,True
+641,21,Beginner,General Fitness,Outdoor,2,2,75,1,1,33,True,True,True,True,True,True,True,True,True
+642,22,Advanced,Muscle Gain,Gym,11,3,75,2,0,45,True,True,True,True,True,True,True,True,True
+643,29,Intermediate,Muscle Gain,Gym,11,4,30,2,1,41,True,True,True,True,True,True,True,True,True
+644,24,Advanced,Muscle Gain,Outdoor,1,5,90,2,0,75,True,True,True,True,True,True,True,True,True
+645,71,Advanced,Strength,Gym,14,4,30,0,0,37,True,True,True,True,True,True,True,True,True
+646,25,Beginner,General Fitness,Outdoor,4,3,75,2,0,50,True,True,True,True,True,True,True,True,True
+647,20,Intermediate,Weight Loss,Outdoor,2,2,90,1,0,32,True,True,True,True,True,True,True,True,True
+648,29,Intermediate,Muscle Gain,Gym,14,6,60,1,1,79,True,True,True,True,True,True,True,True,True
+649,46,Advanced,Strength,Outdoor,3,3,45,0,0,30,True,True,True,True,True,True,True,True,True
+650,57,Intermediate,Muscle Gain,Outdoor,0,4,60,2,0,53,True,True,True,True,True,True,True,True,True
+651,57,Beginner,General Fitness,Gym,13,6,90,0,0,100,True,True,True,True,True,True,True,True,True
+652,27,Beginner,Strength,Home,1,5,45,0,1,63,True,True,True,True,True,True,True,True,True
+653,31,Advanced,Strength,Outdoor,0,4,60,0,0,43,True,True,True,True,True,True,True,True,True
+654,52,Intermediate,Weight Loss,Home,0,3,30,0,1,30,True,True,True,True,True,True,True,True,True
+655,46,Advanced,General Fitness,Outdoor,0,5,45,0,0,66,True,True,True,True,True,True,True,True,True
+656,33,Beginner,Strength,Outdoor,2,3,75,0,0,50,True,True,True,True,True,True,True,True,True
+657,57,Intermediate,Strength,Gym,11,3,75,1,0,36,True,True,True,True,True,True,True,True,True
+658,26,Intermediate,Muscle Gain,Gym,11,6,30,1,0,61,True,True,True,True,True,True,True,True,True
+659,66,Advanced,General Fitness,Gym,14,3,60,1,0,48,True,True,True,True,True,True,True,True,True
+660,44,Intermediate,Strength,Gym,13,3,90,2,0,39,True,True,True,True,True,True,True,True,True
+661,33,Beginner,General Fitness,Home,2,5,90,1,0,83,True,True,True,True,True,True,True,True,True
+662,20,Intermediate,Strength,Outdoor,1,6,30,0,0,56,True,True,True,True,True,True,True,True,True
+663,23,Beginner,Muscle Gain,Outdoor,3,5,45,0,0,70,True,True,True,True,True,True,True,True,True
+664,37,Advanced,Weight Loss,Home,2,5,90,0,0,77,True,True,True,True,True,True,True,True,True
+665,73,Advanced,Strength,Outdoor,0,3,60,1,0,33,True,True,True,True,True,True,True,True,True
+666,62,Intermediate,General Fitness,Home,0,6,30,2,0,67,True,True,True,True,True,True,True,True,True
+667,68,Advanced,Muscle Gain,Home,2,6,60,2,0,76,True,True,True,True,True,True,True,True,True
+668,20,Advanced,General Fitness,Gym,12,4,45,1,0,54,True,True,True,True,True,True,True,True,True
+669,26,Beginner,General Fitness,Outdoor,0,3,90,2,0,50,True,True,True,True,True,True,True,True,True
+670,66,Intermediate,Weight Loss,Outdoor,3,4,60,2,0,48,True,True,True,True,True,True,True,True,True
+671,50,Advanced,Muscle Gain,Outdoor,3,5,90,1,0,75,True,True,True,True,True,True,True,True,True
+672,62,Beginner,Muscle Gain,Outdoor,2,3,75,1,0,50,True,True,True,True,True,True,True,True,True
+673,62,Beginner,Weight Loss,Gym,11,5,45,0,0,60,True,True,True,True,True,True,True,True,True
+674,52,Intermediate,Weight Loss,Outdoor,0,5,60,1,0,60,True,True,True,True,True,True,True,True,True
+675,73,Intermediate,Weight Loss,Home,0,6,60,1,1,72,True,True,True,True,True,True,True,True,True
+676,62,Advanced,Strength,Outdoor,2,5,60,1,0,55,True,True,True,True,True,True,True,True,True
+677,80,Intermediate,General Fitness,Gym,12,2,45,1,0,26,True,True,True,True,True,True,True,True,True
+678,80,Beginner,Weight Loss,Home,3,3,45,2,0,36,True,True,True,True,True,True,True,True,True
+679,34,Advanced,General Fitness,Gym,14,3,45,1,1,42,True,True,True,True,True,True,True,True,True
+680,27,Beginner,General Fitness,Outdoor,0,5,90,2,0,83,True,True,True,True,True,True,True,True,True
+681,27,Beginner,Strength,Outdoor,2,4,45,1,0,50,True,True,True,True,True,True,True,True,True
+682,78,Intermediate,Weight Loss,Outdoor,4,6,75,1,0,78,True,True,True,True,True,True,True,True,True
+683,26,Intermediate,Muscle Gain,Outdoor,0,4,30,2,0,41,True,True,True,True,True,True,True,True,True
+684,56,Beginner,Weight Loss,Outdoor,1,6,90,1,0,102,True,True,True,True,True,True,True,True,True
+685,61,Beginner,Muscle Gain,Home,1,6,75,0,0,100,True,True,True,True,True,True,True,True,True
+686,60,Advanced,General Fitness,Home,2,5,45,2,1,63,True,True,True,True,True,True,True,True,True
+687,37,Beginner,Strength,Home,2,6,30,0,0,64,True,True,True,True,True,True,True,True,True
+688,80,Advanced,Strength,Outdoor,3,5,45,1,0,51,True,True,True,True,True,True,True,True,True
+689,73,Intermediate,General Fitness,Outdoor,0,2,90,0,0,32,True,True,True,True,True,True,True,True,True
+690,44,Advanced,Weight Loss,Gym,14,6,75,1,0,82,True,True,True,True,True,True,True,True,True
+691,53,Advanced,Strength,Outdoor,1,2,60,0,0,22,True,True,True,True,True,True,True,True,True
+692,27,Beginner,General Fitness,Home,3,4,75,0,0,66,True,True,True,True,True,True,True,True,True
+693,33,Intermediate,Muscle Gain,Outdoor,2,2,60,1,0,26,True,True,True,True,True,True,True,True,True
+694,58,Advanced,Strength,Gym,12,2,60,2,0,22,True,True,True,True,True,True,True,True,True
+695,74,Beginner,Weight Loss,Outdoor,4,4,45,0,0,48,True,True,True,True,True,True,True,True,True
+696,51,Advanced,Muscle Gain,Home,2,6,45,1,0,67,True,True,True,True,True,True,True,True,True
+697,38,Advanced,General Fitness,Gym,14,4,60,2,1,64,True,True,True,True,True,True,True,True,True
+698,18,Intermediate,Weight Loss,Outdoor,2,6,60,2,0,72,True,True,True,True,True,True,True,True,True
+699,71,Advanced,Weight Loss,Home,3,6,90,0,0,87,True,True,True,True,True,True,True,True,True
+700,25,Intermediate,Weight Loss,Outdoor,4,2,75,1,0,28,True,True,True,True,True,True,True,True,True
+701,39,Advanced,Weight Loss,Home,2,4,30,2,0,40,True,True,True,True,True,True,True,True,True
+702,37,Beginner,Weight Loss,Gym,13,3,45,2,0,39,True,True,True,True,True,True,True,True,True
+703,66,Beginner,Strength,Home,0,2,45,0,0,24,True,True,True,True,True,True,True,True,True
+704,20,Beginner,Muscle Gain,Gym,14,4,30,1,0,45,True,True,True,True,True,True,True,True,True
+705,19,Advanced,Muscle Gain,Gym,13,3,60,0,0,39,True,True,True,True,True,True,True,True,True
+706,54,Beginner,Muscle Gain,Home,2,2,90,2,0,33,True,True,True,True,True,True,True,True,True
+707,66,Advanced,Muscle Gain,Outdoor,1,2,45,0,1,22,True,True,True,True,True,True,True,True,True
+708,24,Intermediate,Weight Loss,Outdoor,3,4,75,0,0,55,True,True,True,True,True,True,True,True,True
+709,25,Beginner,Strength,Gym,13,2,90,0,0,33,True,True,True,True,True,True,True,True,True
+710,38,Intermediate,Strength,Home,2,2,75,2,1,24,True,True,True,True,True,True,True,True,True
+711,72,Intermediate,Strength,Home,4,3,30,0,0,28,True,True,True,True,True,True,True,True,True
+712,43,Beginner,Strength,Outdoor,2,6,30,2,0,64,True,True,True,True,True,True,True,True,True
+713,80,Beginner,Weight Loss,Gym,11,2,60,0,0,28,True,True,True,True,True,True,True,True,True
+714,45,Advanced,Strength,Home,1,4,90,1,0,49,True,True,True,True,True,True,True,True,True
+715,49,Beginner,General Fitness,Home,3,3,75,2,0,50,True,True,True,True,True,True,True,True,True
+716,19,Intermediate,Muscle Gain,Gym,12,2,30,0,0,20,True,True,True,True,True,True,True,True,True
+717,38,Advanced,Weight Loss,Outdoor,0,4,90,0,0,58,True,True,True,True,True,True,True,True,True
+718,49,Advanced,Strength,Gym,14,3,60,2,0,33,True,True,True,True,True,True,True,True,True
+719,52,Beginner,Muscle Gain,Home,3,2,75,1,0,33,True,True,True,True,True,True,True,True,True
+720,53,Intermediate,General Fitness,Home,3,3,75,1,1,49,True,True,True,True,True,True,True,True,True
+721,61,Advanced,Strength,Gym,12,6,90,1,1,79,True,True,True,True,True,True,True,True,True
+722,55,Intermediate,Strength,Home,3,6,60,0,0,67,True,True,True,True,True,True,True,True,True
+723,71,Beginner,General Fitness,Home,0,4,90,0,1,66,True,True,True,True,True,True,True,True,True
+724,44,Beginner,General Fitness,Outdoor,2,2,45,1,0,33,True,True,True,True,True,True,True,True,True
+725,25,Advanced,General Fitness,Gym,12,3,30,2,0,33,True,True,True,True,True,True,True,True,True
+726,54,Advanced,Strength,Home,0,4,30,1,0,37,True,True,True,True,True,True,True,True,True
+727,69,Intermediate,Strength,Home,4,2,45,1,0,20,True,True,True,True,True,True,True,True,True
+728,80,Advanced,Strength,Home,4,3,75,0,0,36,True,True,True,True,True,True,True,True,True
+729,54,Advanced,Strength,Gym,13,3,90,1,0,39,True,True,True,True,True,True,True,True,True
+730,54,Intermediate,Strength,Gym,14,5,45,2,0,51,True,True,True,True,True,True,True,True,True
+731,38,Intermediate,Weight Loss,Gym,12,5,75,1,0,68,True,True,True,True,True,True,True,True,True
+732,73,Beginner,Weight Loss,Outdoor,4,6,75,0,0,100,True,True,True,True,True,True,True,True,True
+733,45,Intermediate,Muscle Gain,Outdoor,3,6,45,2,0,72,True,True,True,True,True,True,True,True,True
+734,37,Beginner,Strength,Home,1,5,60,0,0,73,True,True,True,True,True,True,True,True,True
+735,59,Beginner,Weight Loss,Outdoor,1,4,90,1,0,68,True,True,True,True,True,True,True,True,True
+736,69,Advanced,General Fitness,Home,1,5,75,0,1,75,True,True,True,True,True,True,True,True,True
+737,34,Advanced,General Fitness,Home,3,6,45,0,1,84,True,True,True,True,True,True,True,True,True
+738,73,Advanced,Muscle Gain,Gym,11,5,60,0,0,66,True,True,True,True,True,True,True,True,True
+739,71,Advanced,Weight Loss,Outdoor,0,3,30,1,0,30,True,True,True,True,True,True,True,True,True
+740,23,Intermediate,Weight Loss,Outdoor,4,6,30,2,0,60,True,True,True,True,True,True,True,True,True
+741,29,Intermediate,Weight Loss,Home,4,4,75,1,1,53,True,True,True,True,True,True,True,True,True
+742,52,Intermediate,Strength,Home,4,5,45,2,1,51,True,True,True,True,True,True,True,True,True
+743,59,Intermediate,Muscle Gain,Gym,12,2,45,1,0,22,True,True,True,True,True,True,True,True,True
+744,25,Beginner,Weight Loss,Outdoor,3,5,75,1,0,85,True,True,True,True,True,True,True,True,True
+745,74,Advanced,Weight Loss,Home,2,5,60,0,0,58,True,True,True,True,True,True,True,True,True
+746,67,Intermediate,Strength,Home,0,5,75,1,1,61,True,True,True,True,True,True,True,True,True
+747,40,Advanced,Strength,Outdoor,3,6,90,2,0,76,True,True,True,True,True,True,True,True,True
+748,46,Beginner,Weight Loss,Home,3,2,75,2,1,34,True,True,True,True,True,True,True,True,True
+749,51,Intermediate,Weight Loss,Outdoor,2,6,75,0,1,78,True,True,True,True,True,True,True,True,True
+750,70,Beginner,General Fitness,Home,3,4,45,1,0,65,True,True,True,True,True,True,True,True,True
+751,54,Advanced,Weight Loss,Home,2,2,30,1,0,20,True,True,True,True,True,True,True,True,True
+752,28,Intermediate,Muscle Gain,Outdoor,4,5,90,0,0,82,True,True,True,True,True,True,True,True,True
+753,25,Intermediate,Muscle Gain,Outdoor,2,6,75,1,0,92,True,True,True,True,True,True,True,True,True
+754,70,Intermediate,General Fitness,Outdoor,3,4,75,0,0,66,True,True,True,True,True,True,True,True,True
+755,61,Intermediate,Weight Loss,Gym,11,5,45,0,0,55,True,True,True,True,True,True,True,True,True
+756,46,Advanced,Weight Loss,Gym,14,4,90,1,0,64,True,True,True,True,True,True,True,True,True
+757,62,Advanced,Strength,Outdoor,3,3,75,0,0,36,True,True,True,True,True,True,True,True,True
+758,33,Advanced,Strength,Home,4,4,90,0,0,49,True,True,True,True,True,True,True,True,True
+759,42,Beginner,General Fitness,Outdoor,0,5,60,0,0,83,True,True,True,True,True,True,True,True,True
+760,50,Beginner,Strength,Outdoor,0,4,75,2,0,63,True,True,True,True,True,True,True,True,True
+761,38,Intermediate,Muscle Gain,Gym,12,3,75,1,0,44,True,True,True,True,True,True,True,True,True
+762,77,Intermediate,General Fitness,Outdoor,2,6,60,1,0,96,True,True,True,True,True,True,True,True,True
+763,60,Beginner,Strength,Gym,12,2,45,0,0,24,True,True,True,True,True,True,True,True,True
+764,63,Intermediate,Strength,Gym,13,5,30,0,0,47,True,True,True,True,True,True,True,True,True
+765,72,Beginner,Weight Loss,Gym,11,2,60,1,0,28,True,True,True,True,True,True,True,True,True
+766,54,Advanced,Weight Loss,Gym,12,6,30,2,0,60,True,True,True,True,True,True,True,True,True
+767,61,Intermediate,Muscle Gain,Outdoor,1,4,30,0,0,40,True,True,True,True,True,True,True,True,True
+768,78,Beginner,Muscle Gain,Outdoor,0,4,45,1,0,53,True,True,True,True,True,True,True,True,True
+769,35,Advanced,Muscle Gain,Gym,11,4,30,1,0,40,True,True,True,True,True,True,True,True,True
+770,21,Advanced,General Fitness,Outdoor,3,4,30,2,0,44,True,True,True,True,True,True,True,True,True
+771,73,Beginner,Strength,Gym,11,2,30,0,0,20,True,True,True,True,True,True,True,True,True
+772,27,Intermediate,Muscle Gain,Gym,11,4,75,2,0,60,True,True,True,True,True,True,True,True,True
+773,71,Intermediate,General Fitness,Outdoor,2,6,45,0,0,79,True,True,True,True,True,True,True,True,True
+774,45,Intermediate,General Fitness,Home,3,6,45,2,1,84,True,True,True,True,True,True,True,True,True
+775,59,Advanced,Weight Loss,Outdoor,3,5,90,1,0,76,True,True,True,True,True,True,True,True,True
+776,37,Beginner,Weight Loss,Outdoor,4,3,60,0,0,45,True,True,True,True,True,True,True,True,True
+777,50,Intermediate,Muscle Gain,Outdoor,3,6,75,2,0,88,True,True,True,True,True,True,True,True,True
+778,23,Beginner,Muscle Gain,Gym,11,2,75,1,0,33,True,True,True,True,True,True,True,True,True
+779,64,Intermediate,Strength,Gym,11,5,90,2,0,66,True,True,True,True,True,True,True,True,True
+780,56,Advanced,General Fitness,Home,1,2,75,0,0,32,True,True,True,True,True,True,True,True,True
+781,59,Advanced,Strength,Gym,14,5,75,1,1,61,True,True,True,True,True,True,True,True,True
+782,79,Beginner,Strength,Outdoor,4,4,30,2,0,41,True,True,True,True,True,True,True,True,True
+783,62,Intermediate,Weight Loss,Gym,14,2,45,0,0,22,True,True,True,True,True,True,True,True,True
+784,72,Intermediate,Weight Loss,Outdoor,1,2,60,0,0,24,True,True,True,True,True,True,True,True,True
+785,62,Beginner,Strength,Gym,11,5,75,0,1,78,True,True,True,True,True,True,True,True,True
+786,24,Advanced,Strength,Home,4,5,75,1,0,62,True,True,True,True,True,True,True,True,True
+787,55,Advanced,Strength,Outdoor,4,3,30,1,0,27,True,True,True,True,True,True,True,True,True
+788,44,Advanced,Strength,Gym,11,2,75,0,0,24,True,True,True,True,True,True,True,True,True
+789,64,Intermediate,Weight Loss,Outdoor,2,5,60,1,1,60,True,True,True,True,True,True,True,True,True
+790,72,Advanced,Strength,Gym,13,3,60,2,0,33,True,True,True,True,True,True,True,True,True
+791,69,Intermediate,Weight Loss,Outdoor,3,6,45,2,0,66,True,True,True,True,True,True,True,True,True
+792,30,Beginner,Weight Loss,Outdoor,0,6,75,2,1,102,True,True,True,True,True,True,True,True,True
+793,40,Beginner,General Fitness,Home,3,4,45,2,0,66,True,True,True,True,True,True,True,True,True
+794,57,Beginner,Weight Loss,Outdoor,0,2,90,0,0,34,True,True,True,True,True,True,True,True,True
+795,74,Advanced,General Fitness,Home,2,3,90,1,1,48,True,True,True,True,True,True,True,True,True
+796,46,Advanced,Strength,Outdoor,0,2,30,2,0,18,True,True,True,True,True,True,True,True,True
+797,28,Beginner,Muscle Gain,Outdoor,0,3,60,2,0,49,True,True,True,True,True,True,True,True,True
+798,24,Beginner,Weight Loss,Outdoor,2,4,60,2,0,59,True,True,True,True,True,True,True,True,True
+799,33,Advanced,Strength,Gym,13,4,60,1,0,44,True,True,True,True,True,True,True,True,True
+800,44,Advanced,General Fitness,Gym,14,3,45,1,0,42,True,True,True,True,True,True,True,True,True
+801,75,Beginner,Strength,Home,1,6,60,1,0,86,True,True,True,True,True,True,True,True,True
+802,78,Intermediate,Muscle Gain,Home,1,2,60,0,0,26,True,True,True,True,True,True,True,True,True
+803,60,Advanced,Weight Loss,Home,1,6,30,0,0,60,True,True,True,True,True,True,True,True,True
+804,64,Intermediate,General Fitness,Outdoor,4,4,30,2,0,45,True,True,True,True,True,True,True,True,True
+805,57,Beginner,Strength,Outdoor,4,4,75,2,0,63,True,True,True,True,True,True,True,True,True
+806,64,Intermediate,Weight Loss,Home,0,6,90,0,0,90,True,True,True,True,True,True,True,True,True
+807,39,Advanced,Weight Loss,Gym,14,2,30,2,0,20,True,True,True,True,True,True,True,True,True
+808,50,Intermediate,Muscle Gain,Outdoor,2,2,60,1,0,26,True,True,True,True,True,True,True,True,True
+809,65,Beginner,Muscle Gain,Outdoor,4,5,60,0,0,79,True,True,True,True,True,True,True,True,True
+810,40,Advanced,General Fitness,Outdoor,4,4,90,2,0,58,True,True,True,True,True,True,True,True,True
+811,30,Beginner,General Fitness,Gym,11,5,30,0,0,69,True,True,True,True,True,True,True,True,True
+812,26,Beginner,Strength,Outdoor,3,3,75,0,0,50,True,True,True,True,True,True,True,True,True
+813,49,Advanced,Strength,Home,4,5,75,1,0,62,True,True,True,True,True,True,True,True,True
+814,47,Beginner,Weight Loss,Home,1,6,90,2,0,102,True,True,True,True,True,True,True,True,True
+815,78,Intermediate,General Fitness,Outdoor,1,2,90,1,0,32,True,True,True,True,True,True,True,True,True
+816,51,Intermediate,Weight Loss,Gym,14,2,60,1,0,24,True,True,True,True,True,True,True,True,True
+817,68,Intermediate,Strength,Home,2,2,60,0,1,22,True,True,True,True,True,True,True,True,True
+818,53,Intermediate,General Fitness,Gym,13,2,30,2,1,22,True,True,True,True,True,True,True,True,True
+819,71,Advanced,Weight Loss,Home,4,3,90,1,0,45,True,True,True,True,True,True,True,True,True
+820,57,Intermediate,Strength,Home,3,5,45,2,1,51,True,True,True,True,True,True,True,True,True
+821,63,Advanced,Muscle Gain,Home,4,6,60,2,0,79,True,True,True,True,True,True,True,True,True
+822,79,Beginner,Muscle Gain,Outdoor,0,6,90,2,1,100,True,True,True,True,True,True,True,True,True
+823,31,Beginner,Weight Loss,Home,4,6,75,0,0,102,True,True,True,True,True,True,True,True,True
+824,39,Beginner,Strength,Outdoor,4,3,75,1,0,50,True,True,True,True,True,True,True,True,True
+825,52,Beginner,Weight Loss,Outdoor,2,4,45,0,0,48,True,True,True,True,True,True,True,True,True
+826,61,Intermediate,Weight Loss,Home,0,2,90,0,0,30,True,True,True,True,True,True,True,True,True
+827,24,Intermediate,General Fitness,Gym,14,3,75,2,0,49,True,True,True,True,True,True,True,True,True
+828,55,Advanced,Weight Loss,Home,3,5,90,0,0,75,True,True,True,True,True,True,True,True,True
+829,53,Beginner,Strength,Home,0,2,75,1,0,31,True,True,True,True,True,True,True,True,True
+830,61,Advanced,Muscle Gain,Home,1,3,90,1,0,48,True,True,True,True,True,True,True,True,True
+831,50,Advanced,Weight Loss,Gym,12,3,60,1,0,36,True,True,True,True,True,True,True,True,True
+832,20,Intermediate,Muscle Gain,Gym,13,5,90,1,0,81,True,True,True,True,True,True,True,True,True
+833,35,Advanced,General Fitness,Outdoor,1,5,60,0,0,75,True,True,True,True,True,True,True,True,True
+834,37,Beginner,Muscle Gain,Gym,12,5,30,2,0,56,True,True,True,True,True,True,True,True,True
+835,61,Intermediate,General Fitness,Outdoor,4,4,75,2,0,66,True,True,True,True,True,True,True,True,True
+836,76,Intermediate,Weight Loss,Gym,12,2,90,1,0,30,True,True,True,True,True,True,True,True,True
+837,75,Beginner,Strength,Gym,14,5,90,2,0,81,True,True,True,True,True,True,True,True,True
+838,70,Intermediate,Strength,Outdoor,0,2,60,2,0,22,True,True,True,True,True,True,True,True,True
+839,41,Beginner,Weight Loss,Outdoor,2,5,30,2,1,50,True,True,True,True,True,True,True,True,True
+840,40,Advanced,Weight Loss,Outdoor,0,2,90,1,0,28,True,True,True,True,True,True,True,True,True
+841,49,Advanced,Weight Loss,Home,1,2,45,1,1,22,True,True,True,True,True,True,True,True,True
+842,28,Advanced,Weight Loss,Home,0,6,90,1,0,90,True,True,True,True,True,True,True,True,True
+843,26,Advanced,General Fitness,Gym,14,6,45,2,0,84,True,True,True,True,True,True,True,True,True
+844,57,Beginner,General Fitness,Outdoor,2,6,75,0,0,100,True,True,True,True,True,True,True,True,True
+845,44,Intermediate,General Fitness,Home,0,2,90,1,0,32,True,True,True,True,True,True,True,True,True
+846,21,Intermediate,General Fitness,Home,2,5,90,0,0,82,True,True,True,True,True,True,True,True,True
+847,74,Beginner,Muscle Gain,Home,0,3,75,1,0,50,True,True,True,True,True,True,True,True,True
+848,58,Intermediate,Muscle Gain,Gym,13,2,75,1,1,29,True,True,True,True,True,True,True,True,True
+849,79,Advanced,General Fitness,Gym,12,2,60,0,0,32,True,True,True,True,True,True,True,True,True
+850,24,Beginner,Strength,Gym,14,6,30,2,0,64,True,True,True,True,True,True,True,True,True
+851,62,Intermediate,Muscle Gain,Gym,14,3,30,1,0,30,True,True,True,True,True,True,True,True,True
+852,21,Intermediate,Muscle Gain,Gym,12,4,75,1,1,60,True,True,True,True,True,True,True,True,True
+853,47,Beginner,Strength,Gym,11,6,90,2,0,100,True,True,True,True,True,True,True,True,True
+854,30,Advanced,Muscle Gain,Home,0,2,30,1,0,20,True,True,True,True,True,True,True,True,True
+855,75,Intermediate,Weight Loss,Outdoor,0,6,60,2,0,72,True,True,True,True,True,True,True,True,True
+856,20,Advanced,Muscle Gain,Home,3,3,60,0,1,39,True,True,True,True,True,True,True,True,True
+857,27,Advanced,Weight Loss,Home,4,5,60,2,0,64,True,True,True,True,True,True,True,True,True
+858,27,Advanced,Muscle Gain,Home,2,3,90,2,0,48,True,True,True,True,True,True,True,True,True
+859,22,Advanced,General Fitness,Gym,11,3,75,2,0,48,True,True,True,True,True,True,True,True,True
+860,57,Beginner,General Fitness,Outdoor,3,5,60,2,0,83,True,True,True,True,True,True,True,True,True
+861,32,Beginner,Weight Loss,Gym,11,5,90,0,1,85,True,True,True,True,True,True,True,True,True
+862,29,Beginner,Muscle Gain,Gym,11,4,30,2,0,45,True,True,True,True,True,True,True,True,True
+863,46,Beginner,Weight Loss,Home,0,6,60,2,1,85,True,True,True,True,True,True,True,True,True
+864,34,Beginner,Weight Loss,Gym,13,4,90,1,0,68,True,True,True,True,True,True,True,True,True
+865,24,Advanced,Muscle Gain,Gym,13,3,75,0,0,45,True,True,True,True,True,True,True,True,True
+866,41,Intermediate,Weight Loss,Gym,12,6,90,1,0,96,True,True,True,True,True,True,True,True,True
+867,26,Intermediate,Weight Loss,Outdoor,0,3,90,0,0,48,True,True,True,True,True,True,True,True,True
+868,20,Beginner,Weight Loss,Outdoor,2,6,60,1,0,86,True,True,True,True,True,True,True,True,True
+869,26,Intermediate,Strength,Home,1,3,30,2,0,28,True,True,True,True,True,True,True,True,True
+870,49,Advanced,Strength,Outdoor,4,3,60,2,0,33,True,True,True,True,True,True,True,True,True
+871,58,Beginner,Muscle Gain,Home,4,3,45,1,0,40,True,True,True,True,True,True,True,True,True
+872,42,Advanced,Weight Loss,Home,1,4,60,0,0,52,True,True,True,True,True,True,True,True,True
+873,40,Intermediate,Weight Loss,Gym,13,6,30,0,0,60,True,True,True,True,True,True,True,True,True
+874,49,Beginner,General Fitness,Outdoor,4,4,75,1,0,66,True,True,True,True,True,True,True,True,True
+875,36,Beginner,Muscle Gain,Gym,11,4,45,0,0,56,True,True,True,True,True,True,True,True,True
+876,39,Intermediate,Weight Loss,Gym,14,4,60,1,0,52,True,True,True,True,True,True,True,True,True
+877,66,Intermediate,General Fitness,Outdoor,2,2,60,2,0,31,True,True,True,True,True,True,True,True,True
+878,66,Beginner,Weight Loss,Home,3,5,45,0,0,60,True,True,True,True,True,True,True,True,True
+879,53,Beginner,Strength,Outdoor,1,5,60,0,0,70,True,True,True,True,True,True,True,True,True
+880,46,Advanced,Muscle Gain,Home,1,4,45,2,0,48,True,True,True,True,True,True,True,True,True
+881,40,Intermediate,General Fitness,Gym,12,3,75,1,0,49,True,True,True,True,True,True,True,True,True
+882,19,Intermediate,Muscle Gain,Outdoor,3,3,45,2,0,35,True,True,True,True,True,True,True,True,True
+883,52,Beginner,Strength,Outdoor,4,3,75,0,0,47,True,True,True,True,True,True,True,True,True
+884,29,Beginner,Muscle Gain,Home,4,6,75,0,0,100,True,True,True,True,True,True,True,True,True
+885,36,Intermediate,Muscle Gain,Gym,13,5,30,1,0,51,True,True,True,True,True,True,True,True,True
+886,44,Beginner,Strength,Outdoor,0,3,30,0,0,32,True,True,True,True,True,True,True,True,True
+887,26,Advanced,Weight Loss,Outdoor,3,4,75,1,0,52,True,True,True,True,True,True,True,True,True
+888,63,Beginner,Strength,Outdoor,3,4,45,1,0,49,True,True,True,True,True,True,True,True,True
+889,54,Advanced,Strength,Gym,11,5,75,0,0,61,True,True,True,True,True,True,True,True,True
+890,47,Advanced,General Fitness,Gym,14,4,75,1,0,65,True,True,True,True,True,True,True,True,True
+891,76,Intermediate,Weight Loss,Gym,11,6,30,2,0,60,True,True,True,True,True,True,True,True,True
+892,35,Intermediate,General Fitness,Outdoor,0,2,45,0,0,28,True,True,True,True,True,True,True,True,True
+893,44,Beginner,Strength,Home,4,3,60,2,0,44,True,True,True,True,True,True,True,True,True
+894,62,Advanced,Strength,Outdoor,0,5,60,1,1,55,True,True,True,True,True,True,True,True,True
+895,63,Intermediate,Weight Loss,Home,1,4,75,0,0,52,True,True,True,True,True,True,True,True,True
+896,63,Intermediate,Strength,Home,0,3,75,0,0,36,True,True,True,True,True,True,True,True,True
+897,36,Beginner,Muscle Gain,Gym,13,6,75,0,1,100,True,True,True,True,True,True,True,True,True
+898,40,Advanced,Weight Loss,Gym,14,3,30,2,1,30,True,True,True,True,True,True,True,True,True
+899,69,Intermediate,Muscle Gain,Outdoor,1,5,60,2,0,66,True,True,True,True,True,True,True,True,True
+900,30,Beginner,Weight Loss,Gym,14,4,45,0,0,52,True,True,True,True,True,True,True,True,True
+901,39,Beginner,Weight Loss,Gym,14,2,45,1,0,26,True,True,True,True,True,True,True,True,True
+902,24,Advanced,General Fitness,Outdoor,1,4,90,0,0,58,True,True,True,True,True,True,True,True,True
+903,32,Intermediate,Weight Loss,Gym,13,2,60,1,0,26,True,True,True,True,True,True,True,True,True
+904,42,Beginner,Weight Loss,Gym,14,5,45,1,0,65,True,True,True,True,True,True,True,True,True
+905,31,Intermediate,Strength,Outdoor,2,4,90,1,1,54,True,True,True,True,True,True,True,True,True
+906,58,Beginner,Strength,Gym,13,3,60,0,0,43,True,True,True,True,True,True,True,True,True
+907,56,Advanced,Strength,Outdoor,2,5,90,1,0,63,True,True,True,True,True,True,True,True,True
+908,32,Intermediate,Muscle Gain,Outdoor,1,6,30,2,0,61,True,True,True,True,True,True,True,True,True
+909,49,Intermediate,General Fitness,Gym,11,3,45,0,1,41,True,True,True,True,True,True,True,True,True
+910,78,Intermediate,Strength,Gym,14,4,45,0,0,41,True,True,True,True,True,True,True,True,True
+911,59,Advanced,General Fitness,Home,0,2,45,2,0,24,True,True,True,True,True,True,True,True,True
+912,60,Intermediate,Weight Loss,Home,2,3,90,2,0,45,True,True,True,True,True,True,True,True,True
+913,49,Advanced,Muscle Gain,Outdoor,2,3,30,2,1,30,True,True,True,True,True,True,True,True,True
+914,71,Beginner,Weight Loss,Gym,13,3,90,0,0,51,True,True,True,True,True,True,True,True,True
+915,56,Advanced,Weight Loss,Home,3,4,60,0,0,46,True,True,True,True,True,True,True,True,True
+916,41,Intermediate,Strength,Home,1,5,45,1,0,52,True,True,True,True,True,True,True,True,True
+917,79,Intermediate,Strength,Home,3,2,75,1,1,24,True,True,True,True,True,True,True,True,True
+918,34,Intermediate,Strength,Gym,12,5,60,0,0,56,True,True,True,True,True,True,True,True,True
+919,48,Beginner,Weight Loss,Home,3,3,45,0,1,37,True,True,True,True,True,True,True,True,True
+920,65,Intermediate,General Fitness,Gym,12,5,75,1,0,82,True,True,True,True,True,True,True,True,True
+921,30,Advanced,Strength,Outdoor,4,4,60,1,0,45,True,True,True,True,True,True,True,True,True
+922,77,Intermediate,Strength,Outdoor,3,3,45,2,0,30,True,True,True,True,True,True,True,True,True
+923,59,Intermediate,Weight Loss,Gym,12,4,90,2,0,60,True,True,True,True,True,True,True,True,True
+924,60,Beginner,Weight Loss,Outdoor,1,2,30,0,0,20,True,True,True,True,True,True,True,True,True
+925,74,Intermediate,Strength,Outdoor,3,3,75,0,0,36,True,True,True,True,True,True,True,True,True
+926,37,Advanced,Strength,Outdoor,2,2,30,2,0,18,True,True,True,True,True,True,True,True,True
+927,65,Beginner,Strength,Outdoor,2,4,30,1,0,41,True,True,True,True,True,True,True,True,True
+928,44,Beginner,Strength,Home,0,4,75,0,0,66,True,True,True,True,True,True,True,True,True
+929,50,Beginner,Muscle Gain,Gym,12,5,90,0,0,83,True,True,True,True,True,True,True,True,True
+930,30,Advanced,General Fitness,Gym,13,5,75,2,0,82,True,True,True,True,True,True,True,True,True
+931,23,Beginner,Strength,Outdoor,0,2,60,2,1,29,True,True,True,True,True,True,True,True,True
+932,61,Intermediate,Muscle Gain,Home,0,2,30,2,0,20,True,True,True,True,True,True,True,True,True
+933,18,Intermediate,Strength,Gym,14,6,90,0,0,79,True,True,True,True,True,True,True,True,True
+934,74,Intermediate,General Fitness,Home,3,4,45,1,0,53,True,True,True,True,True,True,True,True,True
+935,24,Advanced,Muscle Gain,Outdoor,3,5,75,1,0,74,True,True,True,True,True,True,True,True,True
+936,35,Advanced,Weight Loss,Gym,14,4,75,2,0,55,True,True,True,True,True,True,True,True,True
+937,79,Beginner,General Fitness,Outdoor,3,2,60,0,0,33,True,True,True,True,True,True,True,True,True
+938,65,Intermediate,Muscle Gain,Outdoor,2,4,75,0,0,58,True,True,True,True,True,True,True,True,True
+939,30,Advanced,Weight Loss,Outdoor,0,6,90,2,0,90,True,True,True,True,True,True,True,True,True
+940,37,Beginner,Strength,Outdoor,0,3,75,0,0,50,True,True,True,True,True,True,True,True,True
+941,45,Intermediate,Muscle Gain,Home,4,3,60,2,1,39,True,True,True,True,True,True,True,True,True
+942,75,Advanced,Muscle Gain,Home,1,3,90,1,0,48,True,True,True,True,True,True,True,True,True
+943,54,Advanced,Muscle Gain,Outdoor,3,4,75,1,0,54,True,True,True,True,True,True,True,True,True
+944,34,Beginner,Muscle Gain,Outdoor,3,4,30,1,0,45,True,True,True,True,True,True,True,True,True
+945,54,Intermediate,General Fitness,Gym,12,3,60,0,0,47,True,True,True,True,True,True,True,True,True
+946,30,Intermediate,Strength,Outdoor,0,5,60,1,0,57,True,True,True,True,True,True,True,True,True
+947,24,Intermediate,Strength,Outdoor,1,2,90,2,0,23,True,True,True,True,True,True,True,True,True
+948,61,Intermediate,Strength,Home,1,3,90,1,0,39,True,True,True,True,True,True,True,True,True
+949,62,Intermediate,Muscle Gain,Gym,14,4,90,2,0,64,True,True,True,True,True,True,True,True,True
+950,21,Advanced,General Fitness,Outdoor,1,3,45,1,0,42,True,True,True,True,True,True,True,True,True
+951,43,Advanced,General Fitness,Gym,14,3,30,0,0,33,True,True,True,True,True,True,True,True,True
+952,43,Intermediate,Muscle Gain,Home,2,6,60,1,0,80,True,True,True,True,True,True,True,True,True
+953,38,Advanced,Muscle Gain,Outdoor,1,4,75,2,1,50,True,True,True,True,True,True,True,True,True
+954,27,Advanced,Weight Loss,Gym,13,3,45,2,0,33,True,True,True,True,True,True,True,True,True
+955,24,Advanced,Weight Loss,Outdoor,0,5,75,1,0,65,True,True,True,True,True,True,True,True,True
+956,29,Advanced,Muscle Gain,Gym,14,2,90,0,0,32,True,True,True,True,True,True,True,True,True
+957,43,Beginner,Strength,Home,4,4,90,0,1,66,True,True,True,True,True,True,True,True,True
+958,73,Intermediate,Strength,Outdoor,3,4,75,2,0,49,True,True,True,True,True,True,True,True,True
+959,59,Advanced,Weight Loss,Gym,14,2,90,0,1,30,True,True,True,True,True,True,True,True,True
+960,42,Advanced,Strength,Outdoor,3,5,60,0,0,55,True,True,True,True,True,True,True,True,True
+961,73,Intermediate,Weight Loss,Gym,14,5,30,1,0,50,True,True,True,True,True,True,True,True,True
+962,52,Beginner,Muscle Gain,Outdoor,4,3,30,0,0,33,True,True,True,True,True,True,True,True,True
+963,25,Beginner,Muscle Gain,Outdoor,1,3,90,2,0,50,True,True,True,True,True,True,True,True,True
+964,20,Intermediate,Muscle Gain,Outdoor,1,2,90,2,0,32,True,True,True,True,True,True,True,True,True
+965,78,Beginner,General Fitness,Home,4,6,75,0,1,100,True,True,True,True,True,True,True,True,True
+966,31,Beginner,Muscle Gain,Outdoor,3,2,45,1,0,28,True,True,True,True,True,True,True,True,True
+967,31,Advanced,General Fitness,Gym,13,4,45,0,0,55,True,True,True,True,True,True,True,True,True
+968,28,Intermediate,Strength,Outdoor,3,5,30,1,0,47,True,True,True,True,True,True,True,True,True
+969,35,Advanced,Weight Loss,Outdoor,3,4,90,0,0,58,True,True,True,True,True,True,True,True,True
+970,19,Beginner,Weight Loss,Outdoor,4,2,60,1,0,30,True,True,True,True,True,True,True,True,True
+971,39,Intermediate,Muscle Gain,Outdoor,0,4,60,2,0,54,True,True,True,True,True,True,True,True,True
+972,80,Beginner,Weight Loss,Gym,13,5,30,0,0,50,True,True,True,True,True,True,True,True,True
+973,62,Advanced,General Fitness,Gym,12,6,60,1,0,96,True,True,True,True,True,True,True,True,True
+974,42,Advanced,Weight Loss,Gym,14,4,90,0,0,64,True,True,True,True,True,True,True,True,True
+975,63,Intermediate,Weight Loss,Outdoor,3,3,45,1,0,33,True,True,True,True,True,True,True,True,True
+976,33,Intermediate,Strength,Outdoor,2,5,45,2,0,52,True,True,True,True,True,True,True,True,True
+977,74,Intermediate,Weight Loss,Home,3,4,30,1,0,40,True,True,True,True,True,True,True,True,True
+978,33,Beginner,Muscle Gain,Home,2,3,90,2,1,50,True,True,True,True,True,True,True,True,True
+979,50,Advanced,Weight Loss,Gym,12,5,75,0,0,65,True,True,True,True,True,True,True,True,True
+980,65,Advanced,Muscle Gain,Outdoor,4,5,90,2,0,77,True,True,True,True,True,True,True,True,True
+981,74,Beginner,Muscle Gain,Home,1,6,75,2,0,100,True,True,True,True,True,True,True,True,True
+982,21,Beginner,Strength,Outdoor,4,5,75,0,0,82,True,True,True,True,True,True,True,True,True
+983,71,Intermediate,Muscle Gain,Home,0,4,60,1,0,53,True,True,True,True,True,True,True,True,True
+984,31,Intermediate,General Fitness,Home,2,6,30,2,0,67,True,True,True,True,True,True,True,True,True
+985,40,Advanced,Muscle Gain,Outdoor,3,2,60,2,0,26,True,True,True,True,True,True,True,True,True
+986,51,Intermediate,Weight Loss,Gym,11,5,30,1,1,50,True,True,True,True,True,True,True,True,True
+987,43,Intermediate,General Fitness,Gym,13,4,60,2,0,65,True,True,True,True,True,True,True,True,True
+988,26,Intermediate,General Fitness,Gym,12,5,30,2,0,56,True,True,True,True,True,True,True,True,True
+989,43,Beginner,Strength,Outdoor,1,4,30,0,1,42,True,True,True,True,True,True,True,True,True
+990,49,Intermediate,Strength,Outdoor,1,3,60,2,1,34,True,True,True,True,True,True,True,True,True
+991,50,Advanced,Muscle Gain,Outdoor,3,3,30,0,1,30,True,True,True,True,True,True,True,True,True
+992,49,Advanced,Muscle Gain,Home,3,5,45,1,0,59,True,True,True,True,True,True,True,True,True
+993,34,Intermediate,Weight Loss,Gym,13,5,45,1,1,55,True,True,True,True,True,True,True,True,True
+994,29,Beginner,Weight Loss,Outdoor,0,6,45,2,0,78,True,True,True,True,True,True,True,True,True
+995,77,Advanced,Weight Loss,Gym,13,5,30,0,0,50,True,True,True,True,True,True,True,True,True
+996,37,Intermediate,Weight Loss,Gym,14,3,60,0,0,39,True,True,True,True,True,True,True,True,True
+997,37,Intermediate,Muscle Gain,Home,0,4,60,2,0,54,True,True,True,True,True,True,True,True,True
+998,60,Intermediate,General Fitness,Home,3,3,60,0,1,47,True,True,True,True,True,True,True,True,True
+999,25,Beginner,Muscle Gain,Home,4,2,90,1,0,33,True,True,True,True,True,True,True,True,True
+1000,51,Beginner,General Fitness,Home,2,3,60,1,0,50,True,True,True,True,True,True,True,True,True

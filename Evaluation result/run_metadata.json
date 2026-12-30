@@ -1,0 +1,16 @@
+{
+  "n": 1000,
+  "feedback_transitions_requested_per_user": 4,
+  "seed": 42,
+  "worker_processes": 8,
+  "pilot_first_100_rows_equal": true,
+  "all_passed_users": 962,
+  "completed_transitions_users": 990,
+  "hashes": {
+    "fitrecommend (1).py": "5b4509bb1909d57eff65d3c798cfaae2f2babd6dd3ed84952e7be9dcd10b7719",
+    "multiweek_test.py": "4cc817b57f365a8fffc598d86d33cce5f086bab25857aa099abf46e23cd0f9c0",
+    "exercise_kb_final.csv": "446a54c921e3bdc3cc0c4374b67d9b29336b3a12820c17483c761eaeee2b83ca",
+    "safety_test.py": "39b756fcd66791e2a894d14f12fb4f1e2ba31e678e4e54c160984cf7f1dc1437",
+    "engine_loader.py": "54f68d4318b51b0419de61a93681eb2d47f5daefa3a9e912fe4b9eda185cbe9e"
+  }
+}

@@ -1,0 +1,14 @@
+rule,description,checks,failed,pass_rate_%,users_with_failure
+R1_equipment,Only equipment the user has (or bodyweight),8770,13,99.85,13
+R2_level,No exercise above the user's currently permitted difficulty tier,8770,13,99.85,13
+R3_location,Every exercise suits the workout place,8770,13,99.85,13
+R4_age50_no_jumps,No jump or plyometric exercise for users aged 50+,8770,13,99.85,13
+R5_joint_pain_ban,A banned exercise (joint pain) never appears,8770,13,99.85,13
+R6_days,Number of training days equals the days chosen,4990,13,99.74,13
+R7_time,Each session fits inside the chosen session length,8770,13,99.85,13
+R8_main_block,Every day has at least one main exercise,8770,13,99.85,13
+M1_too_heavy_replaced,Too Heavy exercise is not in next week's main block,3990,13,99.67,13
+M2_plan_stable,"Main exercises stay the same unless flagged, banned or swapped",3990,40,99.0,35
+M3_progression_direction,Too Hard = no increase; otherwise reps or weight go up,3990,0,100.0,0
+M4_progression_limits,"Reps, weight stage and difficulty tier stay inside their limits",3990,0,100.0,0
+M5_no_crash,Feedback is processed without an error,1000,4,99.6,4

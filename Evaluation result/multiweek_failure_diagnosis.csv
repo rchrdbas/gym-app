@@ -1,0 +1,4 @@
+category,log_entries,affected_users
+Empty plan after feedback,130,13
+Evaluator KeyError,4,4
+Other recorded check failure,27,22

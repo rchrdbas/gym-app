@@ -1,0 +1,4 @@
+level,profiles_tested,R1_equipment,R2_level,R3_location,R4_age50_no_jumps,R5_joint_pain_ban,R6_days,R7_time,R8_main_block,all_passed
+Beginner,304,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0
+Intermediate,358,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0
+Advanced,338,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0

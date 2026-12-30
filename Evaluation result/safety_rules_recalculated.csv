@@ -1,0 +1,9 @@
+rule,profiles_tested,passed,failed,pass_rate_%
+R1_equipment,1000,1000,0,100.0
+R2_level,1000,1000,0,100.0
+R3_location,1000,1000,0,100.0
+R4_age50_no_jumps,1000,1000,0,100.0
+R5_joint_pain_ban,1000,1000,0,100.0
+R6_days,1000,1000,0,100.0
+R7_time,1000,1000,0,100.0
+R8_main_block,1000,1000,0,100.0

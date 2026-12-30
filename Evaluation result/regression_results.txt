@@ -1,0 +1,12 @@
+test_budget_fit_preserves_rest_sets_and_tempo (__main__.EngineRegression.test_budget_fit_preserves_rest_sets_and_tempo) ... ok
+test_fixed_weight_feedback_is_applied_once_per_week (__main__.EngineRegression.test_fixed_weight_feedback_is_applied_once_per_week) ... ok
+test_heavy_and_pain_removed_and_time_limit_enforced (__main__.EngineRegression.test_heavy_and_pain_removed_and_time_limit_enforced) ... ok
+test_no_fit_is_reported_rather_than_bypassing_safety (__main__.EngineRegression.test_no_fit_is_reported_rather_than_bypassing_safety) ... ok
+test_over_level_swap_does_not_bypass_filter (__main__.EngineRegression.test_over_level_swap_does_not_bypass_filter) ... ok
+test_score_is_not_similarity (__main__.EngineRegression.test_score_is_not_similarity) ... ok
+test_time_budget_retention (__main__.EngineRegression.test_time_budget_retention) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 3.342s
+
+OK

@@ -1,0 +1,3 @@
+# Layer C — illustrative usability calculations
+
+Source: the supplied FitRecommend_Usability_Feedback(1).xlsx workbook. Its timestamp heading identifies simulated rows; real participant origin is unverified. The 20 supplied questionnaire records yield a mean SUS of 69.88, SD 17.78, illustrative 95% t interval 61.55–78.20. Supplementary questions are analysed individually. These are scoring illustrations, not verified participant satisfaction. Per-record scores omit identifiers; original ratings, names, timestamps and comments are not included in this public-oriented archive. Comment coverage counts non-empty fields only.
